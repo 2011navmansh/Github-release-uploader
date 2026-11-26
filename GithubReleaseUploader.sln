@@ -1,0 +1,27 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{A80E8292-22B1-4BBD-AFE1-5E19B05312FB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GithubReleaseUploader", "src\GithubReleaseUploader\GithubReleaseUploader.csproj", "{D36E44CF-B431-46E2-BA15-B051E4502161}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{D36E44CF-B431-46E2-BA15-B051E4502161}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D36E44CF-B431-46E2-BA15-B051E4502161}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D36E44CF-B431-46E2-BA15-B051E4502161}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D36E44CF-B431-46E2-BA15-B051E4502161}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{D36E44CF-B431-46E2-BA15-B051E4502161} = {A80E8292-22B1-4BBD-AFE1-5E19B05312FB}
+	EndGlobalSection
+EndGlobal
