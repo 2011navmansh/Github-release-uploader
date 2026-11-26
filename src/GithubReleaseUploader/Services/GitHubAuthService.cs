@@ -36,7 +36,7 @@ public sealed class GitHubAuthService
         return client;
     }
 
-    public async Task<AuthSession> LoginWithTokenAsync(string token)
+    public async Task<AuthSession> LoginWithTokenAsync(string token, CancellationToken cancellationToken = default)
     {
         string trimmed = token.Trim();
         if (string.IsNullOrWhiteSpace(trimmed))
@@ -45,52 +45,65 @@ public sealed class GitHubAuthService
         using var request = new HttpRequestMessage(HttpMethod.Get, "user");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", trimmed);
 
-        var response = await ApiClient.SendAsync(request);
+        var response = await ApiClient.SendAsync(request, cancellationToken);
         response.EnsureSuccessStatusCode();
 
         var user = await response.Content.ReadFromJsonAsync<GitHubUser>();
         return new AuthSession("Personal access token", trimmed, user?.Login ?? "");
     }
 
-    public async Task<AuthSession> LoginWithBrowserAsync(Action<string>? onAuthorizationUrl = null)
+    public async Task<AuthSession> LoginWithBrowserAsync(
+        Action<string>? onAuthorizationUrl = null,
+        CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         EnsureClientId();
 
         var listener = new TcpListener(IPAddress.Loopback, 0);
         listener.Start();
 
-        int port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        string redirectUri = $"{GitHubConfig.RedirectUriBase}:{port}/callback";
-        string state = Guid.NewGuid().ToString("N");
-
-        string authorizeUrl = "https://github.com/login/oauth/authorize"
-                              + $"?client_id={Uri.EscapeDataString(GitHubConfig.ClientId)}"
-                              + $"&redirect_uri={Uri.EscapeDataString(redirectUri)}"
-                              + $"&scope={Uri.EscapeDataString(GitHubConfig.Scopes)}"
-                              + $"&state={state}";
-
-        LastAuthorizationUrl = authorizeUrl;
-        onAuthorizationUrl?.Invoke(authorizeUrl);
-
         try
         {
-            await Launcher.LaunchUriAsync(new Uri(authorizeUrl));
+            int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+            string redirectUri = $"{GitHubConfig.RedirectUriBase}:{port}/callback";
+            string state = Guid.NewGuid().ToString("N");
+
+            string authorizeUrl = "https://github.com/login/oauth/authorize"
+                                  + $"?client_id={Uri.EscapeDataString(GitHubConfig.ClientId)}"
+                                  + $"&redirect_uri={Uri.EscapeDataString(redirectUri)}"
+                                  + $"&scope={Uri.EscapeDataString(GitHubConfig.Scopes)}"
+                                  + $"&state={state}";
+
+            LastAuthorizationUrl = authorizeUrl;
+            onAuthorizationUrl?.Invoke(authorizeUrl);
+
+            try
+            {
+                await Launcher.LaunchUriAsync(new Uri(authorizeUrl));
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException(
+                    "Could not open the browser. Use the link shown in the app and paste it into the address bar. " + ex.Message);
+            }
+
+            string code = await WaitForCallbackCodeAsync(listener, state, cancellationToken);
+            string token = await ExchangeCodeForTokenAsync(code, redirectUri, cancellationToken);
+
+            return new AuthSession("GitHub (browser)", token, await GetLoginAsync(token, cancellationToken));
         }
-        catch (Exception ex)
+        finally
         {
-            throw new InvalidOperationException(
-                "Could not open the browser. Use the authorization URL manually and paste it into the address bar. " + ex.Message);
+            listener.Stop();
+            LastAuthorizationUrl = null;
         }
-
-        string code = await WaitForCallbackCodeAsync(listener, state);
-        string token = await ExchangeCodeForTokenAsync(code, redirectUri);
-        LastAuthorizationUrl = null;
-
-        return new AuthSession("GitHub (browser)", token, await GetLoginAsync(token));
     }
 
-    public async Task<AuthSession> LoginWithDeviceAsync(Action<DeviceCodeResponse> onCodeReceived)
+    public async Task<AuthSession> LoginWithDeviceAsync(
+        Action<DeviceCodeResponse> onCodeReceived,
+        CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         EnsureClientId();
 
         var startValues = new Dictionary<string, string>
@@ -99,20 +112,30 @@ public sealed class GitHubAuthService
             ["scope"] = GitHubConfig.Scopes
         };
 
-        var response = await PostFormAsync("https://github.com/login/device/code", startValues);
-        var device = await response.Content.ReadFromJsonAsync<DeviceCodeResponse>()
+        var response = await PostFormAsync("https://github.com/login/device/code", startValues, cancellationToken);
+        var device = await response.Content.ReadFromJsonAsync<DeviceCodeResponse>(cancellationToken: cancellationToken)
                      ?? throw new InvalidOperationException("Could not start device login.");
 
         if (!string.IsNullOrEmpty(device.Error))
             throw new InvalidOperationException(device.ErrorDescription ?? device.Error);
 
         onCodeReceived(device);
-        await Launcher.LaunchUriAsync(new Uri(device.VerificationUri));
+
+        try
+        {
+            await Launcher.LaunchUriAsync(new Uri(device.VerificationUri));
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidOperationException(
+                "Could not open the browser. Open " + device.VerificationUri + " yourself. " + ex.Message);
+        }
 
         var deadline = DateTime.UtcNow.AddSeconds(device.ExpiresIn);
         while (DateTime.UtcNow < deadline)
         {
-            await Task.Delay(TimeSpan.FromSeconds(Math.Max(5, device.Interval)));
+            cancellationToken.ThrowIfCancellationRequested();
+            await Task.Delay(TimeSpan.FromSeconds(Math.Max(5, device.Interval)), cancellationToken);
 
             var pollValues = new Dictionary<string, string>
             {
@@ -121,76 +144,124 @@ public sealed class GitHubAuthService
                 ["grant_type"] = "urn:ietf:params:oauth:grant-type:device_code"
             };
 
-            var tokenResponse = await PostFormAsync("https://github.com/login/oauth/access_token", pollValues);
-            var result = await tokenResponse.Content.ReadFromJsonAsync<TokenResponse>();
+            var tokenResponse = await PostFormAsync("https://github.com/login/oauth/access_token", pollValues, cancellationToken);
+            var result = await tokenResponse.Content.ReadFromJsonAsync<TokenResponse>(cancellationToken: cancellationToken);
 
             if (!string.IsNullOrEmpty(result?.AccessToken))
-                return new AuthSession("GitHub (code)", result.AccessToken, await GetLoginAsync(result.AccessToken));
+                return new AuthSession("GitHub (code)", result.AccessToken, await GetLoginAsync(result.AccessToken, cancellationToken));
 
             if (result?.Error == "expired_token")
                 throw new InvalidOperationException("The device code expired. Try again.");
 
             if (result?.Error == "access_denied")
-                throw new InvalidOperationException("Authorization was denied.");
+                throw new InvalidOperationException("Authorization was denied. Return to the app and try again.");
         }
 
-        throw new InvalidOperationException("Device login timed out.");
+        cancellationToken.ThrowIfCancellationRequested();
+        throw new InvalidOperationException("Device login timed out. Try again.");
     }
 
-    public static async Task<string> GetLoginAsync(string token)
+    public static async Task<string> GetLoginAsync(string token, CancellationToken cancellationToken = default)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, "user");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
-        var response = await ApiClient.SendAsync(request);
+        var response = await ApiClient.SendAsync(request, cancellationToken);
         response.EnsureSuccessStatusCode();
 
         var user = await response.Content.ReadFromJsonAsync<GitHubUser>();
         return user?.Login ?? "";
     }
 
-    private static async Task<string> WaitForCallbackCodeAsync(TcpListener listener, string expectedState)
+    private static async Task<string> WaitForCallbackCodeAsync(
+        TcpListener listener,
+        string expectedState,
+        CancellationToken cancellationToken)
     {
         var acceptTask = listener.AcceptTcpClientAsync();
         var timeout = Task.Delay(TimeSpan.FromMinutes(3));
+        var cancelSignal = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var registration = cancellationToken.Register(() => cancelSignal.TrySetResult(true));
 
-        if (await Task.WhenAny(acceptTask, timeout) == timeout)
-        {
-            listener.Stop();
+        var completed = await Task.WhenAny(acceptTask, timeout, cancelSignal.Task);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        if (completed == cancelSignal.Task)
+            throw new OperationCanceledException(cancellationToken);
+
+        if (completed == timeout)
             throw new InvalidOperationException(
                 "Timed out waiting for GitHub. Check that the OAuth callback is http://127.0.0.1 and try again.");
-        }
 
         using var client = await acceptTask;
-        listener.Stop();
-
         using var stream = client.GetStream();
-        var buffer = new byte[8192];
-        int read = await stream.ReadAsync(buffer);
-        string requestText = Encoding.UTF8.GetString(buffer, 0, read);
+        string requestText = await ReadRequestAsync(stream);
+        string[] lines = requestText.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
 
-        const string responseHtml = "<html><body><h2>Signed in.</h2><p>You can close this window.</p></body></html>";
-        var responseBytes = Encoding.UTF8.GetBytes(
-            "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: "
-            + Encoding.UTF8.GetByteCount(responseHtml)
-            + "\r\nConnection: close\r\n\r\n" + responseHtml);
-        await stream.WriteAsync(responseBytes);
+        string? target = null;
+        if (lines.Length > 0 && lines[0].StartsWith("GET ", StringComparison.Ordinal))
+        {
+            string[] parts = lines[0].Split(' ');
+            if (parts.Length > 1
+                && Uri.TryCreate(GitHubConfig.RedirectUriBase + parts[1], UriKind.Absolute, out var callback))
+                target = callback.PathAndQuery;
+        }
 
-        string target = requestText.Split('\n')[0].Split(' ')[1];
-        var query = ParseQuery(new Uri("http://localhost" + target).Query);
+        var query = target is null
+            ? new Dictionary<string, string>()
+            : ParseQuery(new Uri(GitHubConfig.RedirectUriBase + target).Query);
 
-        if (query.TryGetValue("error", out var error))
+        bool denied = query.TryGetValue("error", out var error);
+        bool valid = !denied
+                     && query.GetValueOrDefault("state") == expectedState
+                     && !string.IsNullOrEmpty(query.GetValueOrDefault("code"));
+
+        await WritePageAsync(stream, valid ? "Signed in." : "Sign-in was not completed.");
+
+        if (denied)
             throw new InvalidOperationException(
-                "GitHub denied the login: " + (query.GetValueOrDefault("error_description") ?? error));
+                "GitHub did not complete the login: " + (query.GetValueOrDefault("error_description") ?? error));
 
         if (query.GetValueOrDefault("state") != expectedState)
-            throw new InvalidOperationException("OAuth state mismatch.");
+            throw new InvalidOperationException("OAuth state mismatch. Try signing in again.");
 
         return query.GetValueOrDefault("code")
                ?? throw new InvalidOperationException("No authorization code received.");
     }
 
-    private static async Task<string> ExchangeCodeForTokenAsync(string code, string redirectUri)
+    private static async Task<string> ReadRequestAsync(Stream stream)
+    {
+        var buffer = new byte[8192];
+        using var content = new MemoryStream();
+        while (content.Length < 16384)
+        {
+            int read = await stream.ReadAsync(buffer);
+            if (read == 0)
+                break;
+
+            content.Write(buffer, 0, read);
+            string text = Encoding.UTF8.GetString(content.ToArray());
+            if (text.Contains("\r\n\r\n", StringComparison.Ordinal) || text.Contains("\n\n", StringComparison.Ordinal))
+                break;
+        }
+
+        return Encoding.UTF8.GetString(content.ToArray());
+    }
+
+    private static async Task WritePageAsync(Stream stream, string message)
+    {
+        string html = "<html><body><h2>" + WebUtility.HtmlEncode(message)
+                      + "</h2><p>You can close this window and return to the app.</p></body></html>";
+        byte[] bytes = Encoding.UTF8.GetBytes(
+            "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: "
+            + Encoding.UTF8.GetByteCount(html) + "\r\nConnection: close\r\n\r\n" + html);
+        await stream.WriteAsync(bytes);
+    }
+
+    private static async Task<string> ExchangeCodeForTokenAsync(
+        string code,
+        string redirectUri,
+        CancellationToken cancellationToken)
     {
         var values = new Dictionary<string, string>
         {
@@ -199,8 +270,8 @@ public sealed class GitHubAuthService
             ["redirect_uri"] = redirectUri
         };
 
-        var response = await PostFormAsync("https://github.com/login/oauth/access_token", values);
-        var result = await response.Content.ReadFromJsonAsync<TokenResponse>()
+        var response = await PostFormAsync("https://github.com/login/oauth/access_token", values, cancellationToken);
+        var result = await response.Content.ReadFromJsonAsync<TokenResponse>(cancellationToken: cancellationToken)
                      ?? throw new InvalidOperationException("Token exchange failed.");
 
         if (!string.IsNullOrEmpty(result.Error))
@@ -209,13 +280,16 @@ public sealed class GitHubAuthService
         return result.AccessToken ?? throw new InvalidOperationException("No access token returned.");
     }
 
-    private static async Task<HttpResponseMessage> PostFormAsync(string url, Dictionary<string, string> values)
+    private static async Task<HttpResponseMessage> PostFormAsync(
+        string url,
+        Dictionary<string, string> values,
+        CancellationToken cancellationToken = default)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, url)
         {
             Content = new FormUrlEncodedContent(values)
         };
-        return await FormClient.SendAsync(request);
+        return await FormClient.SendAsync(request, cancellationToken);
     }
 
     private static Dictionary<string, string> ParseQuery(string query)

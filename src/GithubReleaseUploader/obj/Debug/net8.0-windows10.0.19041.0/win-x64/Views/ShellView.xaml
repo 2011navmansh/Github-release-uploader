@@ -1,0 +1,548 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:ConnectionId='1'
+    x:Class="GithubReleaseUploader.Views.ShellView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:GithubReleaseUploader.Models"
+    xmlns:views="using:GithubReleaseUploader.Views"
+                               >
+
+    <UserControl.Resources>
+        <views:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+
+        <DataTemplate x:Key="SearchResultTemplate"                                     >
+            <Border Style="{StaticResource GlassCardStyle}" Padding="14" Margin="0,5">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="4" Grid.Column="0">
+                        <TextBlock Text="{Binding FileName}" Style="{StaticResource CardTitleStyle}"
+                                   TextTrimming="CharacterEllipsis" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Border Style="{StaticResource GlassChipStyle}">
+                                <TextBlock Text="{Binding SizeText}" Style="{StaticResource CaptionTextStyle}" />
+                            </Border>
+                            <Border Style="{StaticResource GlassChipStyle}">
+                                <TextBlock Text="{Binding Tag}" Style="{StaticResource AccentTextStyle}" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="{Binding Repository}" Style="{StaticResource CaptionTextStyle}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+                        <Button x:ConnectionId='17' Content="Copy link" Style="{StaticResource PillButtonStyle}"
+                                MinWidth="110"                              />
+                        <Button x:ConnectionId='18' Content="Copy tag link" Style="{StaticResource PillButtonStyle}"
+                                MinWidth="110"                                 />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="ReleaseItemTemplate"                                  >
+            <Border Style="{StaticResource GlassCardStyle}" Padding="14" Margin="0,5">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="4" Grid.Column="0">
+                        <TextBlock Text="{Binding TagName}" Style="{StaticResource AccentTextStyle}" FontSize="15" />
+                        <TextBlock Text="{Binding Name}" Style="{StaticResource CardTitleStyle}" />
+                        <Border Style="{StaticResource GlassChipStyle}" HorizontalAlignment="Left">
+                            <TextBlock Text="{Binding Assets.Count}" Style="{StaticResource CaptionTextStyle}" />
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6" Grid.Column="1">
+                        <Button x:ConnectionId='13' Content="Edit" Style="{StaticResource PillButtonStyle}"
+                                MinWidth="70"                           />
+                        <Button x:ConnectionId='14' Content="Delete" Style="{StaticResource PillButtonStyle}"
+                                MinWidth="70"                             />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="UploadItemTemplate"                               >
+            <Border Style="{StaticResource GlassCardStyle}" Padding="16" Margin="0,5">
+                <StackPanel Spacing="10">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="4">
+                            <TextBlock Text="{Binding FileName}" Style="{StaticResource CardTitleStyle}"
+                                       TextTrimming="CharacterEllipsis" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Border Style="{StaticResource GlassChipStyle}">
+                                    <TextBlock Text="{Binding StatusText}" Style="{StaticResource AccentTextStyle}" />
+                                </Border>
+                                <TextBlock Text="{Binding TagName}" Style="{StaticResource CaptionTextStyle}"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                            <Button x:ConnectionId='9' Content="Copy direct link" Style="{StaticResource PillButtonStyle}"
+                                    MinWidth="120" IsEnabled="{Binding IsCompleted}"                              />
+                            <Button x:ConnectionId='10' Content="Copy tag link" Style="{StaticResource PillButtonStyle}"
+                                    MinWidth="100" IsEnabled="{Binding IsCompleted}"                           />
+                        </StackPanel>
+                    </Grid>
+
+                    <ProgressBar Value="{Binding Progress}" Maximum="100" Height="6"
+                                 Foreground="{StaticResource AccentTextBrush}"
+                                 Background="{StaticResource ProgressTrackBrush}" />
+
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="90" />
+                            <ColumnDefinition Width="110" />
+                            <ColumnDefinition Width="100" />
+                            <ColumnDefinition Width="100" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding StatusText}" Foreground="{StaticResource AccentTextBrush}"
+                                   Grid.Column="0" />
+                        <TextBlock Text="{Binding SpeedText}" Style="{StaticResource CaptionTextStyle}" Grid.Column="1" />
+                        <TextBlock Text="{Binding RemainingText}" Style="{StaticResource CaptionTextStyle}" Grid.Column="2" />
+                        <TextBlock Text="{Binding EtaText}" Style="{StaticResource CaptionTextStyle}" Grid.Column="3" />
+                        <TextBlock Text="{Binding SizeText}" Style="{StaticResource CaptionTextStyle}"
+                                   Grid.Column="4" HorizontalAlignment="Right" />
+                    </Grid>
+
+                    <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource DangerBrush}"
+                               FontSize="12" TextWrapping="Wrap"
+                               Visibility="{Binding IsFailed, Converter={StaticResource BoolToVisibility}}" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+                        <Button x:ConnectionId='4' Content="Pause" Style="{StaticResource PillButtonStyle}"
+                                IsEnabled="{Binding CanPause}"                           />
+                        <Button x:ConnectionId='5' Content="Resume" Style="{StaticResource PillButtonStyle}"
+                                IsEnabled="{Binding CanResume}"                            />
+                        <Button x:ConnectionId='6' Content="Retry" Style="{StaticResource PillButtonStyle}"
+                                IsEnabled="{Binding CanRetry}"                           />
+                        <Button x:ConnectionId='7' Content="Cancel" Style="{StaticResource PillButtonStyle}"
+                                IsEnabled="{Binding CanCancel}"                            />
+                        <Button x:ConnectionId='8' Content="Remove" Style="{StaticResource PillButtonStyle}"                            />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid x:ConnectionId='19' Background="Transparent"
+          AllowDrop="True"
+                                                                 
+                                                         >
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Top navigation -->
+        <Border Grid.Row="0" Margin="14,14,14,0" Padding="12,10"
+                Background="{StaticResource GlassSidebarBrush}"
+                BorderBrush="{StaticResource RimGradientBrush}" BorderThickness="1" CornerRadius="14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" Margin="8,0,28,0">
+                    <Border Width="34" Height="34" CornerRadius="10"
+                            Background="{StaticResource GlassPanelStrongBrush}"
+                            BorderBrush="{StaticResource RimGradientBrush}" BorderThickness="1">
+                        <Image Source="ms-appx:///Icons/GitHub Release Uploader Logo.png" Width="22" Height="22" />
+                    </Border>
+                    <StackPanel Spacing="0">
+                        <TextBlock Text="Release Uploader" FontSize="14" FontWeight="SemiBold"
+                                   Foreground="{StaticResource AppTextPrimaryBrush}" />
+                        <TextBlock Text="Workspace" Style="{StaticResource CaptionTextStyle}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                    <Button x:ConnectionId='77' x:Name="NavAllButton" Content="Uploads"                     
+                            Style="{StaticResource NavButtonStyle}"
+                            Background="{StaticResource AppAccentBrush}" Foreground="White" />
+                    <Button x:ConnectionId='78' x:Name="NavSearchButton" Content="Search"                        
+                            Style="{StaticResource NavButtonStyle}" />
+                    <Button x:ConnectionId='79' x:Name="NavReleasesButton" Content="Releases"                          
+                            Style="{StaticResource NavButtonStyle}" />
+                    <Button x:ConnectionId='80' x:Name="NavSettingsButton" Content="Settings"                          
+                            Style="{StaticResource NavButtonStyle}" />
+                </StackPanel>
+
+                <Button x:ConnectionId='76' Grid.Column="2" Content="Log out"                     
+                        Style="{StaticResource PillButtonStyle}" />
+            </Grid>
+        </Border>
+
+        <!-- Workspace -->
+        <Grid Grid.Row="1" Padding="14,18,14,14">
+
+            <!-- Uploads: prepare on the left, queue on the right -->
+            <Grid x:ConnectionId='24' x:Name="UploadsPanel">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="390" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource GlassCardStyle}" Padding="20" Margin="0,0,18,0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,18">
+                            <TextBlock Text="Prepare" Style="{StaticResource SectionTitleStyle}" />
+                            <TextBlock Text="Choose a repository, then add files. They upload one at a time."
+                                       Style="{StaticResource CaptionTextStyle}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Spacing="8" Margin="0,0,0,18">
+                            <TextBlock Text="Target repository" Style="{StaticResource CardTitleStyle}" />
+                            <ComboBox x:ConnectionId='75' x:Name="RepositoryComboBox" HorizontalAlignment="Stretch"
+                                      Style="{StaticResource GlassComboBoxStyle}"
+                                      DisplayMemberPath="FullName"
+                                      PlaceholderText="Loading repositories..."
+                                                                                             />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="6" Margin="0,0,0,12">
+                            <Button x:ConnectionId='72' Content="All"                      Style="{StaticResource PillButtonStyle}" />
+                            <Button x:ConnectionId='73' x:Name="NavActiveButton" Content="Active"                        
+                                    Style="{StaticResource PillButtonStyle}" />
+                            <Button x:ConnectionId='74' x:Name="NavFinishedButton" Content="Finished"                          
+                                    Style="{StaticResource PillButtonStyle}" />
+                        </StackPanel>
+
+                        <Grid Grid.Row="3">
+                            <Border x:ConnectionId='67' x:Name="DropGlow" Height="230" CornerRadius="16"
+                                    Background="{StaticResource AppAccentBrush}" Opacity="0" IsHitTestVisible="False" />
+                            <Border x:ConnectionId='68' x:Name="DropZone" Height="230" CornerRadius="16"
+                                    AllowDrop="True"
+                                    Background="{StaticResource GlassPanelBrush}"
+                                    BorderBrush="{StaticResource RimGradientBrush}" BorderThickness="1"
+                                                                                               
+                                                                                       >
+                                <Border.RenderTransform>
+                                    <ScaleTransform x:ConnectionId='69' x:Name="DropScale" ScaleX="1" ScaleY="1" />
+                                </Border.RenderTransform>
+                                <Grid>
+                                    <Border Height="1" VerticalAlignment="Top" Margin="16,0,16,0"
+                                            Background="{StaticResource TopHighlightBrush}" />
+                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+                                        <TextBlock x:ConnectionId='70' x:Name="DropHint" Text="Drop files here to upload"
+                                                   Style="{StaticResource CardTitleStyle}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="or choose files" Style="{StaticResource CaptionTextStyle}"
+                                                   HorizontalAlignment="Center" />
+                                        <Button x:ConnectionId='71' x:Name="BrowseButton" Content="Browse files"
+                                                Style="{StaticResource GhostButtonStyle}"                      />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Column="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Style="{StaticResource GlassSectionStyle}" Margin="0,0,0,14">
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="2">
+                                <TextBlock Text="Active" Style="{StaticResource CaptionTextStyle}" />
+                                <TextBlock x:ConnectionId='66' x:Name="StatsActiveText" Text="0" FontSize="20" FontWeight="SemiBold"
+                                           Foreground="{StaticResource AppTextPrimaryBrush}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="2">
+                                <TextBlock Text="Completed" Style="{StaticResource CaptionTextStyle}" />
+                                <TextBlock x:ConnectionId='65' x:Name="StatsCompletedText" Text="0" FontSize="20" FontWeight="SemiBold"
+                                           Foreground="{StaticResource SuccessBrush}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Spacing="2">
+                                <TextBlock Text="Failed" Style="{StaticResource CaptionTextStyle}" />
+                                <TextBlock x:ConnectionId='64' x:Name="StatsFailedText" Text="0" FontSize="20" FontWeight="SemiBold"
+                                           Foreground="{StaticResource DangerBrush}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="3" Spacing="2">
+                                <TextBlock Text="Uploaded" Style="{StaticResource CaptionTextStyle}" />
+                                <TextBlock x:ConnectionId='63' x:Name="StatsUploadedText" Text="0 B" FontSize="20" FontWeight="SemiBold"
+                                           Foreground="{StaticResource AppTextPrimaryBrush}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="4" Spacing="2">
+                                <TextBlock Text="Speed" Style="{StaticResource CaptionTextStyle}" />
+                                <TextBlock x:ConnectionId='62' x:Name="StatsSpeedText" Text="idle" FontSize="20" FontWeight="SemiBold"
+                                           Foreground="{StaticResource AccentTextBrush}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <Grid Grid.Row="1" Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Queue" Style="{StaticResource SectionTitleStyle}" VerticalAlignment="Center"
+                                   Margin="0,0,18,0" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                            <Button x:ConnectionId='57' x:Name="PauseAllButton" Content="Pause all" Style="{StaticResource PillButtonStyle}"
+                                                           />
+                            <Button x:ConnectionId='58' x:Name="ResumeAllButton" Content="Resume all" Style="{StaticResource PillButtonStyle}"
+                                                            />
+                            <Button x:ConnectionId='59' x:Name="RetryAllButton" Content="Retry all" Style="{StaticResource PillButtonStyle}"
+                                                           />
+                            <Button x:ConnectionId='60' x:Name="ClearFinishedButton" Content="Clear finished"
+                                    Style="{StaticResource PillButtonStyle}"                                   />
+                            <Button x:ConnectionId='61' x:Name="ClearAllButton" Content="Clear all" Style="{StaticResource PillButtonStyle}"
+                                                                 />
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Grid.Row="2">
+                        <TextBlock x:ConnectionId='55' x:Name="UploadsEmptyText" Text="No uploads yet. Add files on the left to start."
+                                   Style="{StaticResource BodyTextStyle}" HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" Visibility="Collapsed" />
+                        <ListView x:ConnectionId='56' x:Name="UploadsList" ItemTemplate="{StaticResource UploadItemTemplate}">
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <Setter Property="Transitions">
+                                        <Setter.Value>
+                                            <TransitionCollection>
+                                                <EntranceThemeTransition FromVerticalOffset="24" />
+                                            </TransitionCollection>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListView.ItemContainerStyle>
+                        </ListView>
+                    </Grid>
+                </Grid>
+            </Grid>
+
+            <!-- Search -->
+            <Grid x:ConnectionId='25' x:Name="SearchPanel" Visibility="Collapsed" MaxWidth="1000"
+                  HorizontalAlignment="Center" VerticalAlignment="Top">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,18">
+                    <TextBlock Text="Search files" Style="{StaticResource SectionTitleStyle}" />
+                    <TextBlock Text="Looks through every repository and release for a matching file name."
+                               Style="{StaticResource CaptionTextStyle}" />
+                </StackPanel>
+
+                <Border Grid.Row="1" Style="{StaticResource GlassSectionStyle}" Margin="0,0,0,12">
+                    <Grid ColumnSpacing="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:ConnectionId='52' x:Name="SearchBox" Grid.Column="0" Style="{StaticResource GlassTextBoxStyle}"
+                                 PlaceholderText="e.g. pira" />
+                        <Button x:ConnectionId='53' x:Name="SearchButton" Content="Search" Grid.Column="1"
+                                Style="{StaticResource PrimaryButtonStyle}"                      />
+                        <Button x:ConnectionId='54' Content="Clear" Grid.Column="2" Style="{StaticResource PillButtonStyle}"
+                                                          />
+                    </Grid>
+                </Border>
+
+                <TextBlock x:ConnectionId='50' x:Name="SearchStatus" Grid.Row="2" Text="Results will appear here."
+                           Style="{StaticResource BodyTextStyle}" Margin="0,0,0,8" />
+
+                <ListView x:ConnectionId='51' x:Name="SearchResultsList" Grid.Row="3"
+                          ItemTemplate="{StaticResource SearchResultTemplate}"
+                          SelectionMode="Single" />
+            </Grid>
+
+            <!-- Releases -->
+            <Grid x:ConnectionId='26' x:Name="ReleasesPanel" Visibility="Collapsed">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="380" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource GlassCardStyle}" Padding="20" Margin="0,0,18,0"
+                        VerticalAlignment="Top">
+                    <StackPanel Spacing="14">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Release" Style="{StaticResource SectionTitleStyle}" />
+                            <TextBlock Text="Create a tag and title, or edit a selected release."
+                                       Style="{StaticResource CaptionTextStyle}" />
+                        </StackPanel>
+                        <TextBox x:ConnectionId='46' x:Name="ReleaseTagBox" Style="{StaticResource GlassTextBoxStyle}"
+                                 PlaceholderText="Tag name (e.g. v1.2.0)" />
+                        <TextBox x:ConnectionId='47' x:Name="ReleaseNameBox" Style="{StaticResource GlassTextBoxStyle}"
+                                 PlaceholderText="Release title" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button x:ConnectionId='48' x:Name="ReleaseActionButton" Content="Create release"
+                                    Style="{StaticResource PrimaryButtonStyle}"                             />
+                            <Button x:ConnectionId='49' Content="Cancel edit" Style="{StaticResource GhostButtonStyle}"
+                                                                    />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Grid Grid.Column="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0" Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Releases" Style="{StaticResource SectionTitleStyle}" VerticalAlignment="Center" />
+                        <Button x:ConnectionId='44' Content="Refresh" Grid.Column="1" Style="{StaticResource PillButtonStyle}"
+                                                              />
+                        <Button x:ConnectionId='45' Content="Clear list" Grid.Column="2" Style="{StaticResource PillButtonStyle}"
+                                                            />
+                    </Grid>
+                    <Grid Grid.Row="1">
+                        <TextBlock x:ConnectionId='42' x:Name="ReleasesEmptyText" Text="No releases loaded. Refresh to fetch them."
+                                   Style="{StaticResource BodyTextStyle}" HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" Visibility="Collapsed" />
+                        <ListView x:ConnectionId='43' x:Name="ReleasesList" ItemTemplate="{StaticResource ReleaseItemTemplate}" />
+                    </Grid>
+                </Grid>
+            </Grid>
+
+            <!-- Settings -->
+            <Grid x:ConnectionId='27' x:Name="SettingsPanel" Visibility="Collapsed" MaxWidth="1000"
+                  HorizontalAlignment="Center" VerticalAlignment="Top">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="Settings" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,16" />
+
+                <Grid Grid.Row="1" ColumnSpacing="16" RowSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Column="0" Grid.Row="0" Style="{StaticResource GlassSectionStyle}">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Appearance" Style="{StaticResource CardTitleStyle}" />
+                            <ToggleSwitch x:ConnectionId='41' x:Name="DarkThemeToggle" Header="Dark theme"
+                                          Style="{StaticResource GlassToggleStyle}"
+                                                                            />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="1" Grid.Row="0" Style="{StaticResource GlassSectionStyle}">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Startup" Style="{StaticResource CardTitleStyle}" />
+                            <ToggleSwitch x:ConnectionId='40' x:Name="RunAtStartupToggle" Header="Run at Windows startup"
+                                          Style="{StaticResource GlassToggleStyle}"
+                                                                           />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="0" Grid.Row="1" Style="{StaticResource GlassSectionStyle}">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Upload speed limit" Style="{StaticResource CardTitleStyle}" />
+                            <ToggleSwitch x:ConnectionId='37' x:Name="SpeedLimitToggle" Header="Limit upload speed"
+                                          Style="{StaticResource GlassToggleStyle}"
+                                                                       />
+                            <TextBox x:ConnectionId='38' x:Name="SpeedLimitBox" Style="{StaticResource GlassTextBoxStyle}"
+                                     PlaceholderText="KB/s (e.g. 1024)" Text="1024" />
+                            <Button x:ConnectionId='39' Content="Apply speed limit" Style="{StaticResource GhostButtonStyle}"
+                                    HorizontalAlignment="Left"                               />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="1" Grid.Row="1" Style="{StaticResource GlassSectionStyle}">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Accounts" Style="{StaticResource CardTitleStyle}" />
+                            <TextBlock x:ConnectionId='28' x:Name="AccountText" Style="{StaticResource BodyTextStyle}" />
+                            <TextBlock x:ConnectionId='29' x:Name="TokenText" Style="{StaticResource CaptionTextStyle}" />
+                            <ListView x:ConnectionId='30' x:Name="SavedAccountsList" MaxHeight="150" SelectionMode="None">
+                                <ListView.ItemTemplate>
+                                    <DataTemplate                                 >
+                                        <Grid ColumnSpacing="8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding DisplayName}"
+                                                       Foreground="{StaticResource AppTextPrimaryBrush}"
+                                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                                       Grid.Column="0" />
+                                            <Button x:ConnectionId='35' Content="Use" Style="{StaticResource PillButtonStyle}"
+                                                                             Grid.Column="1" />
+                                            <Button x:ConnectionId='36' Content="Remove" Style="{StaticResource PillButtonStyle}"
+                                                                                Grid.Column="2" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+                            <Button x:ConnectionId='31' x:Name="RemoveCurrentAccountButton"
+                                    Content="Remove this account"
+                                    Style="{StaticResource GhostButtonStyle}"
+                                    HorizontalAlignment="Left"
+                                                                       />
+                            <Button x:ConnectionId='32' Content="Switch account / Log out" Style="{StaticResource GhostButtonStyle}"
+                                    HorizontalAlignment="Left"                      />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <!-- Whole-window drop confirmation -->
+        <Border x:ConnectionId='20' x:Name="WindowDropOverlay" Grid.RowSpan="2" Margin="14"
+                Background="{StaticResource GlassPanelStrongBrush}"
+                BorderBrush="{StaticResource AppAccentBrush}" BorderThickness="2" CornerRadius="16"
+                Visibility="Collapsed" IsHitTestVisible="False">
+            <Border CornerRadius="12" Padding="24,14" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Background="{StaticResource GlassPanelStrongBrush}"
+                    BorderBrush="{StaticResource RimGradientBrush}" BorderThickness="1">
+                <TextBlock Text="Release to add files" Style="{StaticResource SectionTitleStyle}"
+                           HorizontalAlignment="Center" />
+            </Border>
+        </Border>
+
+        <!-- In-app notifications -->
+        <StackPanel x:ConnectionId='21' x:Name="ToastStack" Grid.Row="1" HorizontalAlignment="Right"
+                    VerticalAlignment="Bottom" Margin="0,0,30,30" Width="360" Canvas.ZIndex="10" />
+
+        <!-- Upload setup as an in-app overlay, not a ContentDialog -->
+        <Grid x:ConnectionId='22' x:Name="SetupOverlay" Grid.RowSpan="2" Visibility="Collapsed" Canvas.ZIndex="30">
+            <views:UploadSetupPanel x:ConnectionId='23' x:Name="SetupPanel" />
+        </Grid>
+    </Grid>
+</UserControl>
+

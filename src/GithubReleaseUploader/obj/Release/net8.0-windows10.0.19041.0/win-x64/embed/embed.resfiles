@@ -1,0 +1,8 @@
+App.xbf
+MainWindow.xbf
+Views\LoginDialog.xbf
+Views\LoginView.xbf
+Views\ShellView.xbf
+Views\ToastNotification.xbf
+Views\UploadSetupDialog.xbf
+Views\UploadSetupPanel.xbf

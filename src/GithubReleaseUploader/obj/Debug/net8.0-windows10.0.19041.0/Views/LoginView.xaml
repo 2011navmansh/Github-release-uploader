@@ -1,0 +1,58 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="GithubReleaseUploader.Views.LoginView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:muxc="using:Microsoft.UI.Xaml.Controls">
+
+    <Grid Background="{StaticResource AppBackgroundBrush}">
+        <!-- Soft accent glow -->
+        <Border HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Width="420" Height="420"
+                CornerRadius="210"
+                Opacity="0.18"
+                Background="{StaticResource AppAccentBrush}" />
+
+        <StackPanel HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="16"
+                    Width="380">
+
+            <Border Width="72" Height="72"
+                    CornerRadius="18"
+                    Background="{StaticResource AppSurfaceAltBrush}"
+                    HorizontalAlignment="Center">
+                <TextBlock Text="R" FontSize="38" FontWeight="SemiBold"
+                           Foreground="{StaticResource AppAccentBrush}"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+            </Border>
+
+            <TextBlock Text="Release Uploader"
+                       FontSize="30" FontWeight="SemiBold"
+                       Foreground="{StaticResource AppTextPrimaryBrush}"
+                       HorizontalAlignment="Center" />
+
+            <TextBlock Text="A premium, fast way to publish your release files."
+                       FontSize="14"
+                       Foreground="{StaticResource AppTextSecondaryBrush}"
+                       TextWrapping="Wrap"
+                       TextAlignment="Center"
+                       HorizontalAlignment="Center" />
+
+            <Button x:ConnectionId='2' Content="Login"
+                    Style="{StaticResource PrimaryButtonStyle}"
+                    Margin="0,24,0,0"
+                                              />
+
+            <TextBlock x:ConnectionId='3' x:Name="StatusText"
+                       Text=""
+                       FontSize="12"
+                       Foreground="{StaticResource AppTextSecondaryBrush}"
+                       TextAlignment="Center"
+                       HorizontalAlignment="Center" />
+        </StackPanel>
+    </Grid>
+</UserControl>
+

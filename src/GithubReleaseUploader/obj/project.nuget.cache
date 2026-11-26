@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "dgSpecHash": "J073AZJx2Cs=",
+  "success": true,
+  "projectFilePath": "C:\\Projects\\1\\src\\GithubReleaseUploader\\GithubReleaseUploader.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\2011\\.nuget\\packages\\microsoft.web.webview2\\1.0.3719.77\\microsoft.web.webview2.1.0.3719.77.nupkg.sha512",
+    "C:\\Users\\2011\\.nuget\\packages\\microsoft.windows.ai.machinelearning\\2.5.96\\microsoft.windows.ai.machinelearning.2.5.96.nupkg.sha512",
+    "C:\\Users\\2011\\.nuget\\packages\\microsoft.windows.sdk.buildtools\\10.0.26100.4654\\microsoft.windows.sdk.buildtools.10.0.26100.4654.nupkg.sha512",
+    "C:\\Users\\2011\\.nuget\\packages\\microsoft.windows.sdk.buildtools.msix\\1.7.251221100\\microsoft.windows.sdk.buildtools.msix.1.7.251221100.nupkg.sha512",
+    "C:\\Users\\2011\\.nuget\\packages\\microsoft.windowsappsdk\\2.7.0\\microsoft.windowsappsdk.2.7.0.nupkg.sha512",
+    "C:\\Users\\2011\\.nuget\\packages\\microsoft.windowsappsdk.ai\\2.7.0\\microsoft.windowsappsdk.ai.2.7.0.nupkg.sha512",
+    "C:\\Users\\2011\\.nuget\\packages\\microsoft.windowsappsdk.base\\2.7.0\\microsoft.windowsappsdk.base.2.7.0.nupkg.sha512",
+    "C:\\Users\\2011\\.nuget\\packages\\microsoft.windowsappsdk.dwrite\\2.7.0\\microsoft.windowsappsdk.dwrite.2.7.0.nupkg.sha512",
+    "C:\\Users\\2011\\.nuget\\packages\\microsoft.windowsappsdk.foundation\\2.7.0\\microsoft.windowsappsdk.foundation.2.7.0.nupkg.sha512",
+    "C:\\Users\\2011\\.nuget\\packages\\microsoft.windowsappsdk.interactiveexperiences\\2.7.0\\microsoft.windowsappsdk.interactiveexperiences.2.7.0.nupkg.sha512",
+    "C:\\Users\\2011\\.nuget\\packages\\microsoft.windowsappsdk.ml\\2.7.0\\microsoft.windowsappsdk.ml.2.7.0.nupkg.sha512",
+    "C:\\Users\\2011\\.nuget\\packages\\microsoft.windowsappsdk.runtime\\2.7.0\\microsoft.windowsappsdk.runtime.2.7.0.nupkg.sha512",
+    "C:\\Users\\2011\\.nuget\\packages\\microsoft.windowsappsdk.search\\2.7.0\\microsoft.windowsappsdk.search.2.7.0.nupkg.sha512",
+    "C:\\Users\\2011\\.nuget\\packages\\microsoft.windowsappsdk.widgets\\2.7.0\\microsoft.windowsappsdk.widgets.2.7.0.nupkg.sha512",
+    "C:\\Users\\2011\\.nuget\\packages\\microsoft.windowsappsdk.winui\\2.7.0\\microsoft.windowsappsdk.winui.2.7.0.nupkg.sha512",
+    "C:\\Users\\2011\\.nuget\\packages\\system.numerics.tensors\\9.0.0\\system.numerics.tensors.9.0.0.nupkg.sha512",
+    "C:\\Users\\2011\\.nuget\\packages\\microsoft.windows.sdk.net.ref\\10.0.19041.56\\microsoft.windows.sdk.net.ref.10.0.19041.56.nupkg.sha512"
+  ],
+  "logs": []
+}

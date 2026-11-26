@@ -74,7 +74,7 @@ A normal session looks like this:
 
 ## Interface
 
-The app opens on a sign-in screen with a brand column and a glass sign-in card. After login, the main window uses a top navigation bar with four workspaces.
+The app opens on a sign-in screen with a brand column and a glass sign-in card. The sign-in method is chosen inside the card; a browser or device-code sign-in can be cancelled at any time and always returns to a usable form. After login, the main window uses a top navigation bar with four workspaces.
 
 - **Uploads**: a Prepare column on the left for repository selection and the drop zone, and a Queue column on the right for figures, bulk actions, and the upload list.
 - **Search**: a large search field and results showing file name, size, tag, and repository.
@@ -180,7 +180,7 @@ src/GithubReleaseUploader/
   Services/AppSettings.cs          settings.json
   Services/StartupService.cs       Windows Run key
   Views/LoginView.xaml(.cs)        Sign-in screen
-  Views/LoginDialog.xaml(.cs)      Sign-in method options
+  Views/LoginDialog.xaml(.cs)      Legacy method dialog, no longer used by the login view
   Views/ShellView.xaml(.cs)        Navigation, workspaces, queue, stats, bulk controls
   Views/UploadSetupPanel.xaml(.cs) Custom glass upload setup overlay
   Views/ToastNotification.xaml(.cs)
@@ -198,7 +198,7 @@ src/GithubReleaseUploader/
 - System tray support is not present. It was removed earlier after crashing on this machine.
 - The portable version must stay in its folder.
 - The installer needs administrator rights because it writes under Program Files.
-- `UploadSetupDialog` remains in source as a legacy file. The running app uses `UploadSetupPanel`.
+- `UploadSetupDialog` and `LoginDialog` remain in source as legacy files. The running app uses `UploadSetupPanel` and the inline login form.
 - An MSIX manifest is included for future packaging, but no MSIX package is produced by this setup.
 
 ---

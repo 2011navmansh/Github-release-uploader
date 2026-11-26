@@ -1,0 +1,45 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ContentDialog
+    x:Class="GithubReleaseUploader.Views.LoginDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Sign in"
+    PrimaryButtonText="Sign in"
+    CloseButtonText="Cancel"
+    PrimaryButtonStyle="{StaticResource PrimaryButtonStyle}"
+    CloseButtonStyle="{StaticResource GhostButtonStyle}"
+    Background="{StaticResource AppSurfaceAltBrush}"
+    BorderBrush="{StaticResource RimGradientBrush}"
+    BorderThickness="1"
+    CornerRadius="20">
+
+    <StackPanel Spacing="12" MinWidth="380" Padding="0,4">
+
+        <TextBlock Text="Choose how you want to sign in:"
+                   Style="{StaticResource BodyTextStyle}" Margin="0,0,0,4" />
+
+        <RadioButton x:ConnectionId='2' x:Name="BrowserOption" GroupName="LoginMethod"
+                     Content="Sign in with GitHub (browser)" IsChecked="True"
+                     Foreground="{StaticResource AppTextPrimaryBrush}" />
+        <RadioButton x:ConnectionId='3' x:Name="CodeOption" GroupName="LoginMethod"
+                     Content="Sign in with a code (device code)"
+                     Foreground="{StaticResource AppTextPrimaryBrush}" />
+        <RadioButton x:ConnectionId='4' x:Name="TokenOption" GroupName="LoginMethod"
+                     Content="Sign in with a personal access token"
+                     Foreground="{StaticResource AppTextPrimaryBrush}" />
+
+        <PasswordBox x:ConnectionId='5' x:Name="TokenBox" Style="{StaticResource GlassPasswordBoxStyle}"
+                     PlaceholderText="Personal access token (ghp_...)" Margin="0,6,0,0" />
+
+        <Border Style="{StaticResource GlassSectionStyle}" Margin="0,4,0,0">
+            <StackPanel Spacing="6">
+                <TextBlock Text="GitHub OAuth Client ID (browser / code)" Style="{StaticResource CaptionTextStyle}" />
+                <TextBox x:ConnectionId='6' x:Name="ClientIdBox" Style="{StaticResource GlassTextBoxStyle}"
+                         PlaceholderText="Paste Client ID from github.com/settings/developers" />
+                <TextBlock Text="Callback URL in your OAuth App must be http://127.0.0.1"
+                           Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</ContentDialog>
+
