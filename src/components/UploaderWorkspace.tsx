@@ -10,7 +10,7 @@ export function UploaderWorkspace() {
     <div className="flex h-full min-h-0 flex-col gap-3">
       <div className="flex min-h-0 flex-1 gap-3">
         <div className="scroll-thin flex min-w-0 flex-[7] flex-col gap-3 overflow-y-auto pr-1">
-          <div className="grid min-h-[340px] flex-[1.3] grid-cols-[minmax(0,1fr)_230px] gap-3">
+          <div className="grid min-h-[352px] flex-[1.3] grid-cols-[minmax(0,1fr)_230px] gap-3">
             <HeroCard />
             <TelemetryChart />
           </div>

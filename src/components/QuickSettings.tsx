@@ -41,7 +41,7 @@ export function QuickSettings() {
   const toggleQuick = useStore((state) => state.toggleQuick);
 
   return (
-    <div className="grid grid-cols-4 gap-3">
+    <div className="grid h-full grid-cols-4 gap-3">
       {TILES.map((tile) => (
         <div
           key={tile.key}
