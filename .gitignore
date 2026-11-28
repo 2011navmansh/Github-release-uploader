@@ -1,5 +1,0 @@
-# Build/publish output — not source code
-GithubReleaseUploader-GlassEdition/
-**/bin/
-**/obj/
-Installer/Output/
