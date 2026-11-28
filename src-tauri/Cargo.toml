@@ -2,7 +2,7 @@
 name = "github-release-uploader"
 version = "2.0.0"
 description = "Release Uploader - fast GitHub release asset uploads"
-authors = ["Release Uploader"]
+authors = ["Navmansh sen"]
 edition = "2021"
 rust-version = "1.77.2"
 
