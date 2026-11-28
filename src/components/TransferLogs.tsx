@@ -3,7 +3,7 @@ import {
   XCircle,
   Clock3,
   Link2,
-  ExternalLink,
+  Copy,
   Trash2,
   Eraser,
 } from "lucide-react";
@@ -26,7 +26,6 @@ export function TransferLogs() {
   const history = useStore((state) => state.history);
   const uploads = useStore((state) => state.uploads);
   const copyLink = useStore((state) => state.copyLink);
-  const openLink = useStore((state) => state.openLink);
   const clearHistory = useStore((state) => state.clearHistory);
   const removeUpload = useStore((state) => state.removeUpload);
 
@@ -121,10 +120,10 @@ export function TransferLogs() {
                   <Link2 size={12} />
                 </IconButton>
                 <IconButton
-                  title="Open release"
-                  onClick={() => void openLink(tagLinkFor(entry.Repository, entry.TagName))}
+                  title="Copy tag link"
+                  onClick={() => void copyLink(tagLinkFor(entry.Repository, entry.TagName))}
                 >
-                  <ExternalLink size={12} />
+                  <Copy size={12} />
                 </IconButton>
               </div>
             </div>

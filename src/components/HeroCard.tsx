@@ -35,7 +35,7 @@ export function HeroCard() {
   );
 
   return (
-    <section className="glass flex h-full min-h-0 flex-col gap-3 p-4">
+    <section className="glass flex h-full min-h-0 flex-col gap-2 p-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="label">Target repository</div>
@@ -123,7 +123,7 @@ export function HeroCard() {
       <button
         type="button"
         onClick={() => void openFilePicker()}
-        className={`no-drag group mt-auto flex min-h-[86px] flex-1 flex-col items-center justify-center gap-1.5 rounded-[16px] border border-dashed transition-all duration-200 ease-spatial ${
+        className={`no-drag group mt-auto flex min-h-[72px] flex-1 flex-col items-center justify-center gap-1 rounded-[16px] border border-dashed transition-all duration-200 ease-spatial ${
           dragging
             ? "border-sky-300/70 bg-sky-400/15"
             : "border-white/20 bg-white/[0.035] hover:border-sky-300/45 hover:bg-sky-400/[0.07]"

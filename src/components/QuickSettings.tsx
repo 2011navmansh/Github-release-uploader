@@ -51,7 +51,7 @@ export function QuickSettings() {
           onKeyDown={(event) => {
             if (event.key === "Enter" || event.key === " ") toggleQuick(tile.key);
           }}
-          className="glass hover-card no-drag flex aspect-[1.35/1] min-h-[92px] cursor-pointer flex-col justify-between p-3 text-left"
+          className="glass hover-card no-drag flex h-full min-h-[92px] cursor-pointer flex-col justify-between p-3 text-left"
         >
           <div className="flex items-start justify-between">
             <div
