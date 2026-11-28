@@ -4,7 +4,6 @@ import { createRoot } from "react-dom/client";
 import { useStore } from "./store";
 import { TopBar } from "./components/TopBar";
 import { UploaderWorkspace } from "./components/UploaderWorkspace";
-import { RepoSwitcher } from "./components/RepoSwitcher";
 import "./index.css";
 
 useStore.setState({
@@ -45,9 +44,6 @@ createRoot(document.getElementById("root")!).render(
         <div className="min-h-0 flex-1 px-4 pb-2">
           <UploaderWorkspace />
         </div>
-      </div>
-      <div className="absolute bottom-0 left-0 right-0">
-        <RepoSwitcher />
       </div>
     </div>
   </StrictMode>,
