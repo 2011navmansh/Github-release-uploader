@@ -14,12 +14,10 @@ export function AccountCard() {
     <Card className="p-5">
       <div className="flex items-start gap-3">
         <div className="flex h-9 w-9 items-center justify-center rounded-full bg-accent-soft text-[11px] font-bold uppercase text-accent">
-          {privacyMode ? "••" : (session?.login ?? "gh").slice(0, 2)}
+          {(session?.login ?? "gh").slice(0, 2)}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[13px] font-semibold text-ink">
-            {privacyMode ? "••••••••" : session?.login ?? "GitHub user"}
-          </p>
+          <p className="truncate text-[13px] font-semibold text-ink">{session?.login ?? "GitHub user"}</p>
           <p className="mt-0.5 text-[11px] text-muted">
             Connected via {session?.method === "token" ? "personal access token" : "device code"}
           </p>
