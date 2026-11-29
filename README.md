@@ -66,6 +66,7 @@ Most release tooling lives in a terminal or a browser tab. This app puts the who
 - Transfer logs with full status history.
 - Bandwidth presets plus a custom KB/s limiter.
 - Custom title bar, light/dark themes and native window controls.
+- **Privacy mode** (on by default) hides tokens and OAuth client IDs so screen recordings cannot expose them; account names stay visible. Toggle from the title bar or Account & settings.
 - First-run GitHub CLI provisioning for terminal use.
 
 ---
@@ -344,7 +345,7 @@ State lives in the Tauri app data directory:
 | `uploads.json` | Transfer history entries |
 | `oauth.json` | Saved OAuth client ID, next to the executable |
 
-UI-only preferences — theme, pinned repositories and quick toggles — are stored in `localStorage` under `ru.theme`, `ru.pinnedRepos` and `ru.quick`.
+UI-only preferences — theme, privacy mode, pinned repositories and quick toggles — are stored in `localStorage` under `ru.theme`, `ru.privacy`, `ru.pinnedRepos` and `ru.quick`.
 
 ---
 

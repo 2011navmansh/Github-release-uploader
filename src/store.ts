@@ -153,7 +153,6 @@ interface AppState {
 
   // Actions
   initialize: () => Promise<void>;
-  applyDemo: () => void;
   refreshCli: () => Promise<void>;
   installCli: () => Promise<void>;
   setView: (view: ViewId) => void;
@@ -320,77 +319,6 @@ export const useStore = create<AppState>((set, get) => ({
         if (!get().session) return;
         void get().addFilesFromPaths(payload.paths);
       }
-    });
-  },
-
-  applyDemo() {
-    const now = new Date().toISOString();
-    const token = "ghp_demoToken1234567890abcdef";
-    const items: UploadItem[] = [
-      {
-        id: "demo-1", filePath: "C:\\Downloads\\release-tools-2.0.0-x64.msi", fileName: "release-tools-2.0.0-x64.msi",
-        fileSizeBytes: 48_235_520, tagName: "v2.0.0", releaseTitle: "Release 2.0.0", repository: "navmansh/release-tools",
-        progress: 100, status: "completed", bytesPerSecond: 0, remainingBytes: 0, etaSeconds: 0, errorMessage: "",
-        directLink: "https://github.com/navmansh/release-tools/releases/download/v2.0.0/release-tools-2.0.0-x64.msi",
-        tagLink: "https://github.com/navmansh/release-tools/releases/tag/v2.0.0",
-      },
-      {
-        id: "demo-2", filePath: "C:\\Downloads\\release-tools-2.0.0-arm64.msi", fileName: "release-tools-2.0.0-arm64.msi",
-        fileSizeBytes: 45_522_944, tagName: "v2.0.0", releaseTitle: "Release 2.0.0", repository: "navmansh/release-tools",
-        progress: 68, status: "uploading", bytesPerSecond: 5_240_000, remainingBytes: 14_567_213, etaSeconds: 3,
-        errorMessage: "", startedAt: Date.now() - 8000,
-        directLink: "https://github.com/navmansh/release-tools/releases/download/v2.0.0/release-tools-2.0.0-arm64.msi",
-        tagLink: "https://github.com/navmansh/release-tools/releases/tag/v2.0.0",
-      },
-      {
-        id: "demo-3", filePath: "C:\\Downloads\\checksums.txt", fileName: "checksums.txt",
-        fileSizeBytes: 2048, tagName: "v2.0.0", releaseTitle: "Release 2.0.0", repository: "navmansh/release-tools",
-        progress: 0, status: "queued", bytesPerSecond: 0, remainingBytes: 2048, etaSeconds: 0, errorMessage: "",
-        directLink: "https://github.com/navmansh/release-tools/releases/download/v2.0.0/checksums.txt",
-        tagLink: "https://github.com/navmansh/release-tools/releases/tag/v2.0.0",
-      },
-      {
-        id: "demo-4", filePath: "C:\\Downloads\\desktop-app-1.9.0.exe", fileName: "desktop-app-1.9.0.exe",
-        fileSizeBytes: 72_415_232, tagName: "v1.9.0", releaseTitle: "Release 1.9.0", repository: "navmansh/desktop-app",
-        progress: 100, status: "failed", bytesPerSecond: 0, remainingBytes: 0, etaSeconds: 0,
-        errorMessage: "GitHub returned 422: asset name already exists",
-        directLink: "https://github.com/navmansh/desktop-app/releases/download/v1.9.0/desktop-app-1.9.0.exe",
-        tagLink: "https://github.com/navmansh/desktop-app/releases/tag/v1.9.0",
-      },
-    ];
-    set({
-      session: { method: "token", token, login: "navmansh" },
-      clientId: "demo-client-id",
-      accounts: [{ Method: "token", Login: "navmansh", Token: token, AddedAt: now }],
-      repos: [
-        { full_name: "navmansh/release-tools", name: "release-tools" },
-        { full_name: "navmansh/desktop-app", name: "desktop-app" },
-      ],
-      pinnedRepos: ["navmansh/release-tools", "navmansh/desktop-app"],
-      selectedRepo: "navmansh/release-tools",
-      releases: [
-        {
-          id: 101, tag_name: "v2.0.0", name: "Release 2.0.0", draft: false, prerelease: false, target_commitish: "main",
-          assets: [
-            { id: 1, name: "release-tools-2.0.0-x64.msi", size: 48_235_520, browser_download_url: "https://github.com/navmansh/release-tools/releases/download/v2.0.0/release-tools-2.0.0-x64.msi" },
-            { id: 2, name: "release-tools-2.0.0-arm64.msi", size: 45_522_944, browser_download_url: "https://github.com/navmansh/release-tools/releases/download/v2.0.0/release-tools-2.0.0-arm64.msi" },
-          ],
-        },
-        {
-          id: 102, tag_name: "v1.9.0", name: "Release 1.9.0", draft: false, prerelease: true, target_commitish: "main",
-          assets: [{ id: 3, name: "checksums.txt", size: 2048, browser_download_url: "https://github.com/navmansh/release-tools/releases/download/v1.9.0/checksums.txt" }],
-        },
-      ],
-      uploads: items,
-      history: items.slice(0, 4).map((item) => ({
-        FilePath: item.filePath, FileName: item.fileName, TagName: item.tagName, ReleaseTitle: item.releaseTitle,
-        Repository: item.repository, FileSizeBytes: item.fileSizeBytes, Progress: item.progress,
-        Status: item.status === "completed" ? 2 : item.status === "failed" ? 5 : 1,
-        ErrorMessage: item.errorMessage, FinishedAt: now,
-      })),
-      rateLimit: { remaining: 4231, limit: 5000, reset: Math.floor(Date.now() / 1000) + 1800 },
-      privacyMode: true,
-      view: "uploader",
     });
   },
 
