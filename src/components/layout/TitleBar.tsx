@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { Copy, Minus, Search, Square, X } from "lucide-react";
+import { Copy, Eye, EyeOff, Minus, Search, Square, X } from "lucide-react";
 
 import { useStore } from "../../store";
 import { BrandMark } from "./Brand";
@@ -21,6 +21,8 @@ export function TitleBar() {
   const rateLimit = useStore((state) => state.rateLimit);
   const apiStatusOn = useStore((state) => state.apiStatusOn);
   const setApiStatus = useStore((state) => state.setApiStatus);
+  const privacyMode = useStore((state) => state.privacyMode);
+  const togglePrivacy = useStore((state) => state.togglePrivacy);
   const [maximized, setMaximized] = useState(false);
 
   useEffect(() => {
@@ -81,6 +83,18 @@ export function TitleBar() {
           Ctrl K
         </kbd>
       </div>
+
+      <button
+        type="button"
+        onClick={togglePrivacy}
+        title={privacyMode ? "Privacy mode ON — sensitive values hidden" : "Privacy mode OFF — reveal sensitive values"}
+        className={`mr-2 flex h-7 items-center gap-1.5 rounded-md border px-2.5 text-[10px] font-medium transition-colors ${
+          privacyMode ? "border-accent/30 bg-accent-soft/60 text-accent" : "border-line bg-canvas text-muted hover:text-ink"
+        }`}
+      >
+        {privacyMode ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+        {privacyMode ? "Private" : "Revealed"}
+      </button>
 
       <button
         type="button"

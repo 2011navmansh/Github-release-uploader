@@ -134,6 +134,7 @@ interface AppState {
     autoCopyLink: boolean;
   };
   apiStatusOn: boolean;
+  privacyMode: boolean;
   searchQuery: string;
   dragging: boolean;
   signingIn: boolean;
@@ -163,6 +164,7 @@ interface AppState {
   setReleaseMode: (mode: ReleaseMode) => void;
   toggleQuick: (key: keyof AppState["quick"]) => void;
   setApiStatus: (on: boolean) => void;
+  togglePrivacy: () => void;
   setClientId: (value: string) => Promise<void>;
 
   loginWithToken: (token: string) => Promise<void>;
@@ -247,6 +249,7 @@ export const useStore = create<AppState>((set, get) => ({
     autoCopyLink: false,
   },
   apiStatusOn: true,
+  privacyMode: localStorage.getItem("ru.privacy") !== "off",
   searchQuery: "",
   dragging: false,
   signingIn: false,
@@ -370,6 +373,11 @@ export const useStore = create<AppState>((set, get) => ({
   setApiStatus: (on) => {
     set({ apiStatusOn: on });
     if (on) void get().getRateLimit();
+  },
+  togglePrivacy: () => {
+    const privacyMode = !get().privacyMode;
+    localStorage.setItem("ru.privacy", privacyMode ? "on" : "off");
+    set({ privacyMode });
   },
   setClientId: async (value) => {
     const saved = await api.setClientId(value);

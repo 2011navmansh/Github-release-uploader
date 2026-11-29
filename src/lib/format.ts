@@ -71,3 +71,16 @@ export function maskedToken(token: string): string {
   if (token.length <= 8) return "••••";
   return `${token.slice(0, 4)}••••${token.slice(-4)}`;
 }
+
+/** Fully hides a value while privacy mode is on — no characters leak into recordings. */
+export const HIDDEN_VALUE = "••••••••••••";
+
+export function secureValue(value: string, privacy: boolean): string {
+  return privacy && value ? HIDDEN_VALUE : value;
+}
+
+export function secureToken(token: string, privacy: boolean): string {
+  if (!token) return "—";
+  return privacy ? HIDDEN_VALUE : maskedToken(token);
+}
+
