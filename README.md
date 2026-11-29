@@ -203,47 +203,71 @@ Statuses: **queued**, **uploading**, **completed**, **canceled**, **paused**, **
 
 ## Screenshots
 
-> Placeholder images live in `docs/images/`. Replace each PNG with a real capture of the matching screen.
+<p align="center">
+  <img src="docs/images/logo.png" alt="Release Uploader — Navmansh sen" width="720" />
+</p>
+
+> Real captures from the application in both themes. Upload screens use sample release data so the interface can be seen in action.
 
 ### Login / first run
 
-![Login screen](docs/images/login.png)
-
-### Drag and drop overlay
-
-![Drag and drop overlay](docs/images/drag-overlay.png)
-
-### Release setup modal
-
-![Release setup modal](docs/images/setup-modal.png)
+| Dark mode | Light mode |
+| --- | --- |
+| ![Login screen in dark mode](docs/images/login-dark.png) | ![Login screen in light mode](docs/images/login-light.png) |
 
 ### Dashboard
 
-![Dashboard](docs/images/dashboard.png)
+| Dark mode | Light mode |
+| --- | --- |
+| ![Dashboard in dark mode](docs/images/dashboard-dark.png) | ![Dashboard in light mode](docs/images/dashboard-light.png) |
 
 ### Uploads activity table
 
-![Uploads activity table](docs/images/uploads-table.png)
+| Dark mode | Light mode |
+| --- | --- |
+| ![Uploads activity in dark mode](docs/images/uploads-table-dark.png) | ![Uploads activity in light mode](docs/images/uploads-table-light.png) |
+
+### Drag and drop overlay
+
+| Dark mode | Light mode |
+| --- | --- |
+| ![Drag overlay in dark mode](docs/images/drag-overlay-dark.png) | ![Drag overlay in light mode](docs/images/drag-overlay-light.png) |
+
+### Release setup modal
+
+| Dark mode | Light mode |
+| --- | --- |
+| ![Release setup modal in dark mode](docs/images/setup-modal-dark.png) | ![Release setup modal in light mode](docs/images/setup-modal-light.png) |
 
 ### Releases manager
 
-![Releases manager](docs/images/releases.png)
+| Dark mode | Light mode |
+| --- | --- |
+| ![Releases manager in dark mode](docs/images/releases-dark.png) | ![Releases manager in light mode](docs/images/releases-light.png) |
 
 ### Repositories and auth
 
-![Repositories and auth](docs/images/repos-auth.png)
+| Dark mode | Light mode |
+| --- | --- |
+| ![Repositories and auth in dark mode](docs/images/repos-auth-dark.png) | ![Repositories and auth in light mode](docs/images/repos-auth-light.png) |
 
 ### Transfer logs
 
-![Transfer logs](docs/images/logs.png)
+| Dark mode | Light mode |
+| --- | --- |
+| ![Transfer logs in dark mode](docs/images/logs-dark.png) | ![Transfer logs in light mode](docs/images/logs-light.png) |
 
 ### Bandwidth settings
 
-![Bandwidth settings](docs/images/bandwidth.png)
+| Dark mode | Light mode |
+| --- | --- |
+| ![Bandwidth settings in dark mode](docs/images/bandwidth-dark.png) | ![Bandwidth settings in light mode](docs/images/bandwidth-light.png) |
 
 ### Account and settings
 
-![Account and settings](docs/images/settings.png)
+| Dark mode | Light mode |
+| --- | --- |
+| ![Account and settings in dark mode](docs/images/settings-dark.png) | ![Account and settings in light mode](docs/images/settings-light.png) |
 
 ---
 
@@ -354,11 +378,14 @@ python scripts/generate-icons.py  # writes src-tauri/icons/*
 
 `render-mark.mjs` uses `@resvg/resvg-js`; `generate-icons.py` uses Pillow.
 
-To regenerate README screenshot placeholders:
+The screenshots in the Screenshots section were captured with:
 
 ```powershell
-python scripts/generate-readme-placeholders.py
+powershell -File scripts\capture-screenshots.ps1
+python scripts\prepare-readme-images.py
 ```
+
+The capture script drives the app through every screen in both themes and writes PNGs to `docs/images/`. `prepare-readme-images.py` builds the README logo banner and crops the activity-table views.
 
 ---
 
