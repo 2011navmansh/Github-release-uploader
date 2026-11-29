@@ -18,7 +18,7 @@ import { writeText } from "@tauri-apps/plugin-clipboard-manager";
 import { openUrl } from "@tauri-apps/plugin-opener";
 
 import { useStore } from "../store";
-import { maskedToken } from "../lib/format";
+import { secureToken, secureValue } from "../lib/format";
 import type { SavedAccount } from "../types";
 import { BrandMark } from "./layout/Brand";
 import { Button, Input } from "./ui";
@@ -38,6 +38,7 @@ export function LoginScreen() {
   const cli = useStore((state) => state.cli);
   const cliInstalling = useStore((state) => state.cliInstalling);
   const installCli = useStore((state) => state.installCli);
+  const privacyMode = useStore((state) => state.privacyMode);
   const loginWithToken = useStore((state) => state.loginWithToken);
   const loginDevice = useStore((state) => state.loginDevice);
   const cancelLogin = useStore((state) => state.cancelLogin);
@@ -172,6 +173,7 @@ export function LoginScreen() {
                     onChange={(event) => setClientIdLocal(event.target.value)}
                     placeholder="Uses GitHub CLI ID when empty"
                     disabled={signingIn}
+                    type={privacyMode ? "password" : "text"}
                     className="font-mono"
                   />
                 </div>
@@ -241,12 +243,14 @@ export function LoginScreen() {
                       className="flex w-full items-center gap-2.5 rounded-lg border border-line bg-canvas px-3 py-2 text-left transition-colors hover:bg-raised"
                     >
                       <div className="flex h-7 w-7 items-center justify-center rounded-full bg-accent-soft text-[10px] font-bold uppercase text-accent">
-                        {account.Login.slice(0, 2)}
+                        {privacyMode ? "••" : account.Login.slice(0, 2)}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[11px] font-medium text-ink">{account.Login}</p>
+                        <p className="truncate text-[11px] font-medium text-ink">
+                          {secureValue(account.Login, privacyMode)}
+                        </p>
                         <p className="truncate font-mono text-[9px] text-faint">
-                          {account.Method} · {maskedToken(account.Token)}
+                          {account.Method} · {secureToken(account.Token, privacyMode)}
                         </p>
                       </div>
                       <ArrowRight className="h-3.5 w-3.5 text-faint" />

@@ -16,7 +16,7 @@ import type { LucideIcon } from "lucide-react";
 import { useStore } from "../../store";
 import type { ViewId } from "../../types";
 import { cn } from "../../lib/cn";
-import { formatSize } from "../../lib/format";
+import { formatSize, secureValue } from "../../lib/format";
 import { BrandMark } from "./Brand";
 import { Progress, Toggle } from "../ui";
 
@@ -49,6 +49,7 @@ export function Sidebar() {
   const setTheme = useStore((state) => state.setTheme);
   const uploads = useStore((state) => state.uploads);
   const login = useStore((state) => state.session?.login ?? null);
+  const privacyMode = useStore((state) => state.privacyMode);
   const history = useStore((state) => state.history);
 
   const activeCount = uploads.filter((item) => item.status === "uploading").length;
@@ -155,10 +156,12 @@ export function Sidebar() {
 
         <div className="mt-2 flex items-center gap-2.5 rounded-lg px-2 py-1.5">
           <div className="flex h-7 w-7 items-center justify-center rounded-full bg-accent-soft text-[10px] font-bold uppercase text-accent">
-            {(login ?? "gh").slice(0, 2)}
+            {privacyMode ? "••" : (login ?? "gh").slice(0, 2)}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[11px] font-medium text-ink">{login ?? "GitHub user"}</p>
+            <p className="truncate text-[11px] font-medium text-ink">
+              {privacyMode ? "••••••••" : login ?? "GitHub user"}
+            </p>
             <p className="text-[10px] text-faint">Connected account</p>
           </div>
           <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-success" />

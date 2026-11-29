@@ -1,7 +1,7 @@
-import { LogOut, Moon, ShieldAlert, Sun } from "lucide-react";
+import { EyeOff, LogOut, Moon, ShieldAlert, Sun } from "lucide-react";
 
 import { useStore } from "../store";
-import { errorMessage, maskedToken } from "../lib/format";
+import { errorMessage, secureToken, secureValue } from "../lib/format";
 import { Button, Card, SectionHeading, Toggle } from "./ui";
 
 export function SettingsView() {
@@ -14,6 +14,8 @@ export function SettingsView() {
   const switchAccount = useStore((state) => state.switchAccount);
   const removeSavedAccount = useStore((state) => state.removeSavedAccount);
   const logout = useStore((state) => state.logout);
+  const privacyMode = useStore((state) => state.privacyMode);
+  const togglePrivacy = useStore((state) => state.togglePrivacy);
 
   return (
     <div className="mx-auto w-full max-w-[1100px] px-7 py-6">
@@ -30,6 +32,13 @@ export function SettingsView() {
                 {theme === "dark" ? "Dark appearance" : "Light appearance"}
               </div>
               <Toggle on={theme === "dark"} onChange={() => setTheme(theme === "dark" ? "light" : "dark")} label="Dark appearance" />
+            </div>
+            <div className="mt-3 flex items-center justify-between rounded-lg border border-line bg-canvas px-3 py-2.5">
+              <div className="flex items-center gap-2 text-[11px] text-ink">
+                <EyeOff className="h-3.5 w-3.5 text-muted" />
+                Privacy mode <span className="text-faint">(hide tokens, IDs and accounts)</span>
+              </div>
+              <Toggle on={privacyMode} onChange={togglePrivacy} label="Privacy mode" />
             </div>
           </Card>
 
