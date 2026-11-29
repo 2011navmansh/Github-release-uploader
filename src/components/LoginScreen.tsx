@@ -18,7 +18,7 @@ import { writeText } from "@tauri-apps/plugin-clipboard-manager";
 import { openUrl } from "@tauri-apps/plugin-opener";
 
 import { useStore } from "../store";
-import { secureToken, secureValue } from "../lib/format";
+import { secureToken } from "../lib/format";
 import type { SavedAccount } from "../types";
 import { BrandMark } from "./layout/Brand";
 import { Button, Input } from "./ui";
@@ -243,12 +243,10 @@ export function LoginScreen() {
                       className="flex w-full items-center gap-2.5 rounded-lg border border-line bg-canvas px-3 py-2 text-left transition-colors hover:bg-raised"
                     >
                       <div className="flex h-7 w-7 items-center justify-center rounded-full bg-accent-soft text-[10px] font-bold uppercase text-accent">
-                        {privacyMode ? "••" : account.Login.slice(0, 2)}
+                        {account.Login.slice(0, 2)}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[11px] font-medium text-ink">
-                          {secureValue(account.Login, privacyMode)}
-                        </p>
+                        <p className="truncate text-[11px] font-medium text-ink">{account.Login}</p>
                         <p className="truncate font-mono text-[9px] text-faint">
                           {account.Method} · {secureToken(account.Token, privacyMode)}
                         </p>

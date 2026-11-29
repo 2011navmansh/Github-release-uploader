@@ -2,7 +2,7 @@ import { useState } from "react";
 import { FolderGit2, KeyRound, LogOut, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
 
 import { useStore } from "../store";
-import { secureToken, secureValue } from "../lib/format";
+import { secureToken } from "../lib/format";
 import { Button, Card, IconButton, Input, SectionHeading, Toggle } from "./ui";
 
 export function ReposAuth() {
@@ -34,7 +34,7 @@ export function ReposAuth() {
           <Card className="p-5">
             <SectionHeading
               title="Session"
-              subtitle={session ? `${secureValue(session.login, privacyMode)} · ${session.method}` : "Not signed in"}
+              subtitle={session ? `${session.login} · ${session.method}` : "Not signed in"}
               action={
                 <IconButton title="Sign out" onClick={logout}>
                   <LogOut className="h-3.5 w-3.5" />
@@ -76,11 +76,9 @@ export function ReposAuth() {
                     <KeyRound className="h-3.5 w-3.5" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[11px] font-medium text-ink">
-                      {secureValue(account.Login, privacyMode)}
-                    </p>
+                    <p className="truncate text-[11px] font-medium text-ink">{account.Login}</p>
                     <p className="truncate text-[10px] text-faint">
-                      {secureValue(account.Method, privacyMode)} · {secureToken(account.Token, privacyMode)}
+                      {account.Method} · {secureToken(account.Token, privacyMode)}
                     </p>
                   </div>
                   <Button variant="secondary" size="sm" onClick={() => void switchAccount(account)}>

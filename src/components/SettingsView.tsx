@@ -1,7 +1,7 @@
 import { EyeOff, LogOut, Moon, ShieldAlert, Sun } from "lucide-react";
 
 import { useStore } from "../store";
-import { errorMessage, secureToken, secureValue } from "../lib/format";
+import { errorMessage, secureToken } from "../lib/format";
 import { Button, Card, SectionHeading, Toggle } from "./ui";
 
 export function SettingsView() {
@@ -89,11 +89,9 @@ export function SettingsView() {
                   {account.Login.slice(0, 2)}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[12px] font-medium text-ink">
-                    {secureValue(account.Login, privacyMode)}
-                  </p>
+                  <p className="truncate text-[12px] font-medium text-ink">{account.Login}</p>
                   <p className="truncate text-[10px] text-faint">
-                    {secureValue(account.Method, privacyMode)} · {secureToken(account.Token, privacyMode)}
+                    {account.Method} · {secureToken(account.Token, privacyMode)}
                   </p>
                 </div>
                 <Button variant="secondary" size="sm" onClick={() => void switchAccount(account)}>Use</Button>
