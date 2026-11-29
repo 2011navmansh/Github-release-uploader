@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 
 import { useStore } from "./store";
+import type { ViewId } from "./types";
 import { TitleBar } from "./components/layout/TitleBar";
 import { AppShell } from "./components/layout/AppShell";
 import { LoginScreen } from "./components/LoginScreen";
