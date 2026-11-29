@@ -49,7 +49,6 @@ export function Sidebar() {
   const setTheme = useStore((state) => state.setTheme);
   const uploads = useStore((state) => state.uploads);
   const login = useStore((state) => state.session?.login ?? null);
-  const privacyMode = useStore((state) => state.privacyMode);
   const history = useStore((state) => state.history);
 
   const activeCount = uploads.filter((item) => item.status === "uploading").length;
