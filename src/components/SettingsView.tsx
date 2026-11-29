@@ -75,7 +75,7 @@ export function SettingsView() {
           <Card className="p-5">
             <SectionHeading title="Current token" subtitle={session?.method ?? "Not signed in"} />
             <p className="mt-4 rounded-lg border border-line bg-canvas px-3 py-2.5 font-mono text-[12px] text-ink">
-              {session ? maskedToken(session.token) : "—"}
+              {secureToken(session?.token ?? "", privacyMode)}
             </p>
           </Card>
         </div>
@@ -89,8 +89,12 @@ export function SettingsView() {
                   {account.Login.slice(0, 2)}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[12px] font-medium text-ink">{account.Login}</p>
-                  <p className="truncate text-[10px] text-faint">{account.Method} · {maskedToken(account.Token)}</p>
+                  <p className="truncate text-[12px] font-medium text-ink">
+                    {secureValue(account.Login, privacyMode)}
+                  </p>
+                  <p className="truncate text-[10px] text-faint">
+                    {secureValue(account.Method, privacyMode)} · {secureToken(account.Token, privacyMode)}
+                  </p>
                 </div>
                 <Button variant="secondary" size="sm" onClick={() => void switchAccount(account)}>Use</Button>
                 <button

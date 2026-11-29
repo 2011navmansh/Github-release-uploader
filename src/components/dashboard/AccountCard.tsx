@@ -2,21 +2,24 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { ArrowUpRight, CircleCheck, KeyRound, LogOut } from "lucide-react";
 
 import { useStore } from "../../store";
-import { maskedToken } from "../../lib/format";
+import { secureToken } from "../../lib/format";
 import { Button, Card } from "../ui";
 
 export function AccountCard() {
   const session = useStore((state) => state.session);
   const logout = useStore((state) => state.logout);
+  const privacyMode = useStore((state) => state.privacyMode);
 
   return (
     <Card className="p-5">
       <div className="flex items-start gap-3">
         <div className="flex h-9 w-9 items-center justify-center rounded-full bg-accent-soft text-[11px] font-bold uppercase text-accent">
-          {(session?.login ?? "gh").slice(0, 2)}
+          {privacyMode ? "••" : (session?.login ?? "gh").slice(0, 2)}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[13px] font-semibold text-ink">{session?.login ?? "GitHub user"}</p>
+          <p className="truncate text-[13px] font-semibold text-ink">
+            {privacyMode ? "••••••••" : session?.login ?? "GitHub user"}
+          </p>
           <p className="mt-0.5 text-[11px] text-muted">
             Connected via {session?.method === "token" ? "personal access token" : "device code"}
           </p>
@@ -35,7 +38,7 @@ export function AccountCard() {
         <div className="flex items-center gap-2">
           <KeyRound className="h-3.5 w-3.5 text-muted" />
           <span className="font-mono text-[11px] text-ink">
-            {session ? maskedToken(session.token) : "No active token"}
+            {secureToken(session?.token ?? "", privacyMode)}
           </span>
         </div>
         <span className="inline-flex items-center gap-1 text-[10px] font-medium text-success">
