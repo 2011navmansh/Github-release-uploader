@@ -2,6 +2,8 @@ import { useMemo } from "react";
 import { BarChart3 } from "lucide-react";
 
 import { useStore } from "../store";
+import { cn } from "../lib/cn";
+import { Card } from "./ui";
 
 export function TelemetryChart() {
   const history = useStore((state) => state.history);
@@ -26,47 +28,37 @@ export function TelemetryChart() {
       }).length,
     );
     const peak = Math.max(0, ...counts);
-    return {
-      days,
-      counts,
-      peak,
-      peakIndex: counts.indexOf(peak),
-      total: counts.reduce((sum, value) => sum + value, 0),
-    };
+    return { days, counts, peak, peakIndex: counts.indexOf(peak), total: counts.reduce((sum, value) => sum + value, 0) };
   }, [history]);
 
   return (
-    <section className="glass flex h-full min-h-0 flex-col p-4">
+    <Card className="flex min-h-[248px] flex-col p-5">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <div className="label">Release telemetry</div>
-          <div className="heading mt-1 text-[14px]">Upload activity</div>
+          <h3 className="text-[13px] font-semibold text-ink">Release telemetry</h3>
+          <p className="mt-0.5 text-[11px] text-muted">Upload activity · last 6 days</p>
         </div>
-        <div className="flex h-7 w-7 items-center justify-center rounded-[10px] border border-white/12 bg-white/[0.06] text-white/55">
-          <BarChart3 size={14} />
+        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-raised text-muted">
+          <BarChart3 className="h-3.5 w-3.5" />
         </div>
       </div>
 
-      <div className="mt-3 flex h-[120px] items-end justify-between gap-1.5">
+      <div className="mt-5 flex h-[104px] items-end justify-between gap-1.5">
         {counts.map((count, index) => {
           const active = peak > 0 && index === peakIndex;
           const height = count === 0 ? 6 : 20 + (88 * count) / Math.max(1, peak);
           return (
             <div key={index} className="relative flex h-full flex-1 items-end justify-center">
               {active && (
-                <div
-                  className="glass-pill tnum absolute -top-2 whitespace-nowrap px-2 py-0.5 text-[9px] font-semibold text-white shadow-[0_6px_18px_rgba(0,0,0,0.3)]"
-                  style={{ transform: "translateZ(0)" }}
-                >
-                  {count} upload{count === 1 ? "" : "s"}
-                </div>
+                <span className="absolute -top-2 whitespace-nowrap rounded-full border border-line bg-raised px-2 py-0.5 font-mono text-[9px] font-semibold text-ink shadow-sm">
+                  {count}
+                </span>
               )}
               <div
-                className={`w-full max-w-[20px] rounded-[7px] border transition-[height,background] duration-300 ease-spatial ${
-                  active
-                    ? "border-sky-200/50 bg-gradient-to-t from-sky-500/80 to-sky-300 shadow-[0_0_16px_rgba(56,189,248,0.45)]"
-                    : "border-white/12 bg-white/15"
-                }`}
+                className={cn(
+                  "w-full max-w-[20px] rounded-md border transition-[height] duration-300",
+                  active ? "border-accent/40 bg-accent" : "border-line bg-raised",
+                )}
                 style={{ height }}
               />
             </div>
@@ -78,18 +70,18 @@ export function TelemetryChart() {
         {days.map((day, index) => (
           <span
             key={index}
-            className={`tnum flex-1 text-center text-[9px] ${
-              peak > 0 && index === peakIndex ? "text-sky-200" : "text-white/40"
-            }`}
+            className={cn(
+              "flex-1 text-center text-[9px]",
+              peak > 0 && index === peakIndex ? "font-medium text-accent" : "text-faint",
+            )}
           >
             {day.toLocaleDateString(undefined, { weekday: "short" }).slice(0, 3)}
           </span>
         ))}
       </div>
-
-      <div className="label mt-auto pt-2">
+      <p className="mt-auto pt-3 text-[10px] text-faint">
         {total === 0 ? "No uploads recorded yet" : `${total} file(s) in 6 days`}
-      </div>
-    </section>
+      </p>
+    </Card>
   );
 }

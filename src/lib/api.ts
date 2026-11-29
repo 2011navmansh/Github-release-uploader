@@ -2,6 +2,7 @@ import { Channel, invoke } from "@tauri-apps/api/core";
 import type {
   Asset,
   AuthSession,
+  CliStatus,
   FileSearchResult,
   HistoryEntry,
   RateLimit,
@@ -13,6 +14,8 @@ import type {
 } from "../types";
 
 export const api = {
+  checkGhCli: () => invoke<CliStatus>("check_gh_cli"),
+  installGhCli: () => invoke<CliStatus>("install_gh_cli"),
   loginWithToken: (token: string) =>
     invoke<AuthSession>("login_with_token", { token }),
   startDeviceLogin: (clientId: string) =>

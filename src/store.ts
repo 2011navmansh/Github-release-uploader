@@ -16,6 +16,7 @@ import {
 import {
   STATUS_NUMBERS,
   type AuthSession,
+  type CliStatus,
   type DeviceCodePayload,
   type FileSearchResult,
   type HistoryEntry,
@@ -105,6 +106,8 @@ function toHistoryEntry(item: UploadItem): HistoryEntry {
 interface AppState {
   // Session / data
   session: AuthSession | null;
+  cli: CliStatus | null;
+  cliInstalling: boolean;
   repos: Repo[];
   pinnedRepos: string[];
   selectedRepo: string;
@@ -131,6 +134,7 @@ interface AppState {
     autoCopyLink: boolean;
   };
   apiStatusOn: boolean;
+  searchQuery: string;
   dragging: boolean;
   signingIn: boolean;
   loginStatus: string;
@@ -148,7 +152,10 @@ interface AppState {
 
   // Actions
   initialize: () => Promise<void>;
+  refreshCli: () => Promise<void>;
+  installCli: () => Promise<void>;
   setView: (view: ViewId) => void;
+  setSearchQuery: (query: string) => void;
   setFilter: (filter: UploadFilter) => void;
   setSelectedRepo: (repo: string) => void;
   setTheme: (theme: "dark" | "light") => void;
@@ -213,6 +220,8 @@ interface AppState {
 
 export const useStore = create<AppState>((set, get) => ({
   session: null,
+  cli: null,
+  cliInstalling: false,
   repos: [],
   pinnedRepos: [],
   selectedRepo: "",
@@ -238,6 +247,7 @@ export const useStore = create<AppState>((set, get) => ({
     autoCopyLink: false,
   },
   apiStatusOn: true,
+  searchQuery: "",
   dragging: false,
   signingIn: false,
   loginStatus: "Choose how you want to sign in to GitHub.",
@@ -258,11 +268,12 @@ export const useStore = create<AppState>((set, get) => ({
     initialized = true;
 
     try {
-      const [settings, accounts, history, clientId] = await Promise.all([
+      const [settings, accounts, history, clientId, cli] = await Promise.all([
         api.getSettings(),
         api.getAccounts(),
         api.getHistory(),
         api.getClientId(),
+        api.checkGhCli(),
       ]);
       const storedTheme = localStorage.getItem("ru.theme") as
         | "dark"
@@ -275,6 +286,7 @@ export const useStore = create<AppState>((set, get) => ({
         accounts,
         history,
         clientId,
+        cli,
         theme: storedTheme === "light" ? "light" : "dark",
         pinnedRepos: storedRepos ? (JSON.parse(storedRepos) as string[]) : [],
         quick: storedQuick
@@ -307,7 +319,30 @@ export const useStore = create<AppState>((set, get) => ({
     });
   },
 
+  async refreshCli() {
+    try {
+      set({ cli: await api.checkGhCli() });
+    } catch (error) {
+      get().addToast("Could not check GitHub CLI", errorMessage(error));
+    }
+  },
+
+  async installCli() {
+    set({ cliInstalling: true });
+    try {
+      const cli = await api.installGhCli();
+      set({ cli });
+      get().addToast("GitHub CLI ready", cli.version ?? "Installed for this user");
+    } catch (error) {
+      get().addToast("GitHub CLI install failed", errorMessage(error));
+      await get().refreshCli();
+    } finally {
+      set({ cliInstalling: false });
+    }
+  },
+
   setView: (view) => set({ view }),
+  setSearchQuery: (query) => set({ searchQuery: query }),
   setFilter: (filter) => set({ filter }),
   setSelectedRepo: (repo) => {
     set({ selectedRepo: repo, editingReleaseId: 0 });

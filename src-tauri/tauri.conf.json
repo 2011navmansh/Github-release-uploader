@@ -21,9 +21,8 @@
         "center": true,
         "resizable": true,
         "decorations": false,
-        "transparent": true,
-        "shadow": false,
-        "visible": false
+        "transparent": false,
+        "shadow": true
       }
     ],
     "security": {
@@ -34,11 +33,19 @@
     "active": true,
     "publisher": "Navmansh sen",
     "targets": "all",
+    "resources": {
+      "../scripts/bootstrap-gh.ps1": "resources/bootstrap-gh.ps1"
+    },
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
       "icons/icon.ico"
-    ]
+    ],
+    "windows": {
+      "nsis": {
+        "installerHooks": "./windows/hooks.nsh"
+      }
+    }
   }
 }

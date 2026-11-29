@@ -1,18 +1,18 @@
 import { useEffect, useState } from "react";
 import {
-  RefreshCw,
-  Trash2,
-  Pencil,
-  Search,
   Eraser,
-  Package,
   ExternalLink,
   Link2,
+  Package,
+  Pencil,
+  RefreshCw,
+  Search,
+  Trash2,
 } from "lucide-react";
 
 import { useStore } from "../store";
 import { formatSize } from "../lib/format";
-import { IconButton, SectionHeading } from "./ui";
+import { Button, Card, IconButton, Input, SectionHeading } from "./ui";
 
 export function ReleasesManager() {
   const releases = useStore((state) => state.releases);
@@ -51,176 +51,147 @@ export function ReleasesManager() {
   }, [editingReleaseId, releases]);
 
   return (
-    <div className="grid h-full min-h-0 grid-cols-[330px_minmax(0,1fr)] gap-3">
-      <div className="flex min-h-0 flex-col gap-3">
-        <section className="glass p-4">
-          <SectionHeading
-            title={editingReleaseId > 0 ? "Edit release" : "Create release"}
-            subtitle={selectedRepo || "Choose a repository first"}
-          />
-          <div className="mt-4 space-y-2.5">
-            <label className="block">
-              <span className="label mb-1 block">Tag name</span>
-              <input
-                className="field no-drag tnum"
-                placeholder="v1.0.0"
-                value={tag}
-                onChange={(event) => setTag(event.target.value)}
-              />
-            </label>
-            <label className="block">
-              <span className="label mb-1 block">Release title</span>
-              <input
-                className="field no-drag"
-                placeholder="Release title"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-              />
-            </label>
-            <div className="flex gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => void createOrUpdateRelease(tag, name)}
-                className="no-drag flex-1 rounded-[11px] border border-sky-200/40 bg-sky-400/25 py-2 text-[11px] font-semibold text-white transition-colors hover:bg-sky-400/35"
-              >
-                {editingReleaseId > 0 ? "Save changes" : "Create release"}
-              </button>
-              {editingReleaseId > 0 && (
-                <button
-                  type="button"
-                  onClick={cancelReleaseEdit}
-                  className="no-drag rounded-[11px] border border-white/12 bg-white/[0.06] px-3 text-[11px] text-white/65 hover:text-white"
-                >
-                  Cancel
-                </button>
-              )}
-            </div>
-          </div>
-        </section>
+    <div className="mx-auto w-full max-w-[1440px] px-7 py-6">
+      <h1 className="text-[22px] font-semibold tracking-[-0.025em] text-ink">Releases</h1>
+      <p className="mt-1 text-[12px] text-muted">Create, inspect and search releases in {selectedRepo || "your repositories"}.</p>
 
-        <section className="glass flex min-h-0 flex-1 flex-col p-4">
-          <SectionHeading title="Search assets" subtitle="Across all repositories and releases" />
-          <div className="mt-3 flex gap-2">
-            <input
-              className="field no-drag"
-              placeholder="File name…"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              onKeyDown={(event) => event.key === "Enter" && void search(query)}
+      <div className="mt-6 grid gap-3 lg:grid-cols-[330px_minmax(0,1fr)]">
+        <div className="flex min-h-0 flex-col gap-3">
+          <Card className="p-5">
+            <SectionHeading
+              title={editingReleaseId > 0 ? "Edit release" : "Create release"}
+              subtitle={selectedRepo || "Choose a repository first"}
             />
-            <IconButton title="Search" onClick={() => void search(query)} disabled={searching}>
-              <Search size={14} />
-            </IconButton>
-          </div>
-          <div className="label mt-2">{searchStatus || "Enter a file name to search."}</div>
-          <div className="scroll-thin mt-2 min-h-0 flex-1 space-y-1.5 overflow-y-auto">
-            {searchResults.map((result, index) => (
-              <div key={index} className="glass-subcard p-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="truncate text-[11px] font-medium text-white">{result.fileName}</div>
-                    <div className="label mt-0.5 truncate">
-                      {result.repository} · {result.tag} · {result.sizeText}
+            <div className="mt-4 space-y-4">
+              <div>
+                <label className="mb-2 block text-[12px] font-medium text-ink">Tag name</label>
+                <Input value={tag} onChange={(event) => setTag(event.target.value)} placeholder="v1.0.0" className="font-mono" />
+              </div>
+              <div>
+                <label className="mb-2 block text-[12px] font-medium text-ink">Release title</label>
+                <Input value={name} onChange={(event) => setName(event.target.value)} placeholder="Release title" />
+              </div>
+              <div className="flex gap-2">
+                <Button variant="primary" className="flex-1" onClick={() => void createOrUpdateRelease(tag, name)}>
+                  {editingReleaseId > 0 ? "Save changes" : "Create release"}
+                </Button>
+                {editingReleaseId > 0 && (
+                  <Button variant="secondary" onClick={cancelReleaseEdit}>
+                    Cancel
+                  </Button>
+                )}
+              </div>
+            </div>
+          </Card>
+
+          <Card className="flex min-h-[260px] flex-1 flex-col p-5">
+            <SectionHeading title="Search assets" subtitle="Across all repositories and releases" />
+            <div className="mt-4 flex gap-2">
+              <Input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={(event) => event.key === "Enter" && void search(query)}
+                placeholder="File name…"
+              />
+              <IconButton title="Search" onClick={() => void search(query)} disabled={searching}>
+                <Search className="h-3.5 w-3.5" />
+              </IconButton>
+            </div>
+            <p className="mt-2 text-[11px] text-faint">{searchStatus || "Enter a file name to search."}</p>
+            <div className="scroll-thin mt-3 min-h-0 flex-1 space-y-1.5 overflow-y-auto">
+              {searchResults.map((result, index) => (
+                <div key={index} className="rounded-lg border border-line bg-canvas p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate text-[11px] font-medium text-ink">{result.fileName}</p>
+                      <p className="mt-0.5 truncate text-[10px] text-muted">
+                        {result.repository} · {result.tag} · {result.sizeText}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 gap-1">
+                      <IconButton title="Copy direct link" onClick={() => void copyLink(result.downloadUrl)}>
+                        <Link2 className="h-3.5 w-3.5" />
+                      </IconButton>
+                      <IconButton title="Open release" onClick={() => void openLink(result.tagLink)}>
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </IconButton>
                     </div>
                   </div>
-                  <div className="flex shrink-0 gap-1">
-                    <IconButton title="Copy direct link" onClick={() => void copyLink(result.downloadUrl)}>
-                      <Link2 size={12} />
+                </div>
+              ))}
+            </div>
+            {searchResults.length > 0 && (
+              <button type="button" onClick={clearSearch} className="mt-2 text-left text-[10px] text-faint hover:text-ink">
+                Clear results
+              </button>
+            )}
+          </Card>
+        </div>
+
+        <Card className="flex min-h-[420px] flex-col p-5">
+          <div className="flex items-center justify-between gap-2">
+            <SectionHeading title="Releases" subtitle={`${releases.length} release(s) · ${selectedRepo}`} />
+            <div className="flex gap-1.5">
+              <IconButton title="Refresh releases" onClick={() => void loadReleases()}>
+                <RefreshCw className={`h-3.5 w-3.5 ${releasesLoading ? "animate-spin" : ""}`} />
+              </IconButton>
+              <IconButton title="Clear displayed list" onClick={clearReleases}>
+                <Eraser className="h-3.5 w-3.5" />
+              </IconButton>
+            </div>
+          </div>
+
+          <div className="scroll-thin mt-4 min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
+            {releases.length === 0 && !releasesLoading && (
+              <div className="flex h-full items-center justify-center text-[12px] text-faint">
+                No releases to show. Create one or refresh.
+              </div>
+            )}
+            {releases.map((release) => (
+              <div key={release.id} className="rounded-xl border border-line bg-canvas p-4 transition-colors hover:bg-raised/60">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate font-mono text-[13px] font-semibold text-ink">{release.tag_name}</p>
+                    <p className="mt-0.5 truncate text-[11px] text-muted">{release.name || "Untitled release"}</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      {release.draft && (
+                        <span className="rounded-full border border-warning/25 bg-warning/10 px-2 py-0.5 text-[10px] text-warning">Draft</span>
+                      )}
+                      {release.prerelease && (
+                        <span className="rounded-full border border-accent/25 bg-accent-soft px-2 py-0.5 text-[10px] text-accent">Pre-release</span>
+                      )}
+                      <span className="inline-flex items-center gap-1 text-[10px] text-faint">
+                        <Package className="h-3 w-3" /> {release.assets.length} asset(s)
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 gap-1.5">
+                    <IconButton title="Edit release" onClick={() => editRelease(release)}>
+                      <Pencil className="h-3.5 w-3.5" />
                     </IconButton>
-                    <IconButton title="Open release" onClick={() => void openLink(result.tagLink)}>
-                      <ExternalLink size={12} />
+                    <IconButton title="Delete release" onClick={() => void deleteReleaseById(release)}>
+                      <Trash2 className="h-3.5 w-3.5" />
                     </IconButton>
                   </div>
                 </div>
+                {release.assets.length > 0 && (
+                  <div className="mt-3 border-t border-line pt-2">
+                    {release.assets.slice(0, 8).map((asset) => (
+                      <div key={asset.id} className="flex items-center justify-between gap-2 py-0.5 text-[10px]">
+                        <span className="truncate text-muted">{asset.name}</span>
+                        <span className="tabular shrink-0 font-mono text-faint">{formatSize(asset.size)}</span>
+                      </div>
+                    ))}
+                    {release.assets.length > 8 && (
+                      <p className="mt-1 text-[10px] text-faint">+ {release.assets.length - 8} more</p>
+                    )}
+                  </div>
+                )}
               </div>
             ))}
           </div>
-          {searchResults.length > 0 && (
-            <button
-              type="button"
-              onClick={clearSearch}
-              className="no-drag mt-2 text-[10px] text-white/45 hover:text-white"
-            >
-              Clear results
-            </button>
-          )}
-        </section>
+        </Card>
       </div>
-
-      <section className="glass flex min-h-0 flex-col p-4">
-        <div className="flex items-center justify-between gap-2">
-          <SectionHeading
-            title="Releases"
-            subtitle={`${releases.length} release(s) · ${selectedRepo}`}
-          />
-          <div className="flex items-center gap-1.5">
-            <IconButton title="Refresh releases" onClick={() => void loadReleases()}>
-              <RefreshCw size={13} className={releasesLoading ? "animate-spin" : ""} />
-            </IconButton>
-            <IconButton title="Clear displayed list" onClick={clearReleases}>
-              <Eraser size={13} />
-            </IconButton>
-          </div>
-        </div>
-
-        <div className="scroll-thin mt-3 min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
-          {releases.length === 0 && !releasesLoading && (
-            <div className="flex h-full items-center justify-center text-[12px] text-white/40">
-              No releases to show. Create one or refresh.
-            </div>
-          )}
-          {releases.map((release) => (
-            <div key={release.id} className="glass-subcard hover-card p-3">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="tnum truncate text-[13px] font-semibold text-white">
-                    {release.tag_name}
-                  </div>
-                  <div className="mt-0.5 truncate text-[11px] text-white/55">
-                    {release.name || "Untitled release"}
-                  </div>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                    {release.draft && <span className="glass-pill px-2 py-0.5 text-[9px]">Draft</span>}
-                    {release.prerelease && (
-                      <span className="glass-pill px-2 py-0.5 text-[9px]">Pre-release</span>
-                    )}
-                    <span className="label flex items-center gap-1">
-                      <Package size={10} /> {release.assets.length} asset(s)
-                    </span>
-                  </div>
-                </div>
-                <div className="flex shrink-0 gap-1.5">
-                  <IconButton title="Edit release" onClick={() => editRelease(release)}>
-                    <Pencil size={12} />
-                  </IconButton>
-                  <IconButton
-                    title="Delete release"
-                    onClick={() => void deleteReleaseById(release)}
-                  >
-                    <Trash2 size={12} />
-                  </IconButton>
-                </div>
-              </div>
-              {release.assets.length > 0 && (
-                <div className="mt-2.5 border-t border-white/8 pt-2">
-                  {release.assets.slice(0, 8).map((asset) => (
-                    <div
-                      key={asset.id}
-                      className="flex items-center justify-between gap-2 py-0.5 text-[10px]"
-                    >
-                      <span className="truncate text-white/65">{asset.name}</span>
-                      <span className="tnum shrink-0 text-white/40">{formatSize(asset.size)}</span>
-                    </div>
-                  ))}
-                  {release.assets.length > 8 && (
-                    <div className="label mt-1">+ {release.assets.length - 8} more</div>
-                  )}
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      </section>
     </div>
   );
 }

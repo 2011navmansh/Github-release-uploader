@@ -10,6 +10,7 @@ use std::{
 use tauri::{ipc::Channel, AppHandle, Emitter, State};
 
 use crate::{
+    cli,
     github,
     models::{
         AppSettings, AuthSession, FileSearchResult, GitHubRelease, RateLimit, SavedAccount,
@@ -60,6 +61,20 @@ fn open_browser(url: &str) -> Result<(), String> {
             .map_err(|e| e.to_string())?;
     }
     Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// Environment commands
+// ---------------------------------------------------------------------------
+
+#[tauri::command]
+pub fn check_gh_cli() -> cli::CliStatus {
+    cli::detect()
+}
+
+#[tauri::command]
+pub fn install_gh_cli() -> Result<cli::CliStatus, String> {
+    cli::install()
 }
 
 // ---------------------------------------------------------------------------

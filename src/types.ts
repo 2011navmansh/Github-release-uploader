@@ -6,7 +6,7 @@ export type UploadStatus =
   | "paused"
   | "failed";
 
-export type ViewId = "uploader" | "releases" | "repos" | "logs" | "settings";
+export type ViewId = "uploader" | "releases" | "repos" | "logs" | "bandwidth" | "settings";
 export type ReleaseMode = "latest" | "draft" | "prerelease";
 export type UploadFilter = "all" | "active" | "finished";
 
@@ -14,6 +14,12 @@ export interface AuthSession {
   method: string;
   token: string;
   login: string;
+}
+
+export interface CliStatus {
+  installed: boolean;
+  version: string | null;
+  output: string | null;
 }
 
 export interface Repo {
