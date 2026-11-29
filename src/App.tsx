@@ -18,6 +18,10 @@ export default function App() {
   }, [initialize]);
 
   useEffect(() => {
+    useStore.getState().setTheme("dark");
+  }, []);
+
+  useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
     document.documentElement.style.colorScheme = theme;
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#09090b" : "#f7f8fa");
