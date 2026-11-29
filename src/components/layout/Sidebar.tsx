@@ -16,7 +16,7 @@ import type { LucideIcon } from "lucide-react";
 import { useStore } from "../../store";
 import type { ViewId } from "../../types";
 import { cn } from "../../lib/cn";
-import { formatSize, secureValue } from "../../lib/format";
+import { formatSize } from "../../lib/format";
 import { BrandMark } from "./Brand";
 import { Progress, Toggle } from "../ui";
 

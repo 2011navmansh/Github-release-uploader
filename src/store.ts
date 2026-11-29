@@ -153,6 +153,7 @@ interface AppState {
 
   // Actions
   initialize: () => Promise<void>;
+  applyDemo: () => void;
   refreshCli: () => Promise<void>;
   installCli: () => Promise<void>;
   setView: (view: ViewId) => void;
