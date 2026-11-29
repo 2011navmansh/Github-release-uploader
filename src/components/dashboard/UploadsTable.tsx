@@ -50,10 +50,10 @@ function RowActions({ upload }: { upload: UploadItem }) {
           variant="secondary"
           size="sm"
           className="h-7 border-accent/25 bg-accent-soft/40 px-2.5 text-[11px] text-accent hover:bg-accent-soft"
-          onClick={() => void copyLink(upload.directLink)}
+          onClick={() => void copyLink(upload.tagLink)}
         >
           <Copy className="h-3 w-3" />
-          Copy link
+          Copy tag link
         </Button>
       )}
       <IconButton title="Copy direct link" onClick={() => void copyLink(upload.directLink)}>
