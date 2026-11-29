@@ -9,8 +9,8 @@ use std::sync::atomic::Ordering;
 use tauri::Manager;
 
 use commands::{
-    add_account, add_repository, cancel_sign_in, cancel_upload, check_gh_cli, clear_history, delete_asset,
-    delete_release, ensure_release, file_info, generate_checksum,
+    add_account, add_repository, cancel_sign_in, cancel_upload, check_gh_cli, clear_history, create_repository,
+    delete_asset, delete_release, ensure_release, file_info, generate_checksum,
     get_accounts, get_client_id, get_history, get_rate_limit, get_settings, install_gh_cli, list_releases,
     list_repositories, login_with_token, record_history, remove_account, remove_history,
     save_settings, search_files, set_client_id, start_device_login, update_release, upload_asset,
@@ -38,6 +38,7 @@ pub fn run() {
             upload_asset,
             cancel_upload,
             add_repository,
+            create_repository,
             delete_asset,
             generate_checksum,
             file_info,

@@ -219,6 +219,14 @@ pub async fn add_repository(
 }
 
 #[tauri::command]
+pub async fn create_repository(
+    token: String,
+    name: String,
+) -> Result<crate::models::GitHubRepository, String> {
+    github::create_repository(&token, &name).await
+}
+
+#[tauri::command]
 pub async fn delete_asset(
     token: String,
     repository: String,

@@ -26,6 +26,8 @@ export const api = {
     invoke<Repo[]>("list_repositories", { token }),
   addRepository: (token: string, fullName: string) =>
     invoke<Repo>("add_repository", { token, fullName }),
+  createRepository: (token: string, name: string) =>
+    invoke<Repo>("create_repository", { token, name }),
   listReleases: (token: string, repository: string) =>
     invoke<Release[]>("list_releases", { token, repository }),
   ensureRelease: (

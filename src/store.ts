@@ -141,6 +141,7 @@ interface AppState {
   loginStatus: string;
   deviceCode: DeviceCodePayload | null;
   reposLoading: boolean;
+  creatingRepo: boolean;
   releasesLoading: boolean;
   searching: boolean;
   rateLoading: boolean;
@@ -177,6 +178,8 @@ interface AppState {
   loadRepos: () => Promise<void>;
   loadReleases: (repository?: string) => Promise<void>;
   addPinnedRepo: (fullName: string) => Promise<void>;
+  pinRepos: (fullNames: string[]) => Promise<void>;
+  createRepository: (name: string) => Promise<void>;
   removePinnedRepo: (fullName: string) => void;
   createOrUpdateRelease: (tag: string, name: string) => Promise<void>;
   editRelease: (release: Release) => void;
@@ -256,6 +259,7 @@ export const useStore = create<AppState>((set, get) => ({
   loginStatus: "Choose how you want to sign in to GitHub.",
   deviceCode: null,
   reposLoading: false,
+  creatingRepo: false,
   releasesLoading: false,
   searching: false,
   rateLoading: false,
@@ -484,6 +488,39 @@ export const useStore = create<AppState>((set, get) => ({
       get().addToast("Repository added", trimmed);
     } catch (error) {
       get().addToast("Could not add repository", errorMessage(error));
+    }
+  },
+
+  async pinRepos(fullNames) {
+    const names = fullNames.map((name) => name.trim()).filter(Boolean);
+    if (names.length === 0) return;
+    const pinned = Array.from(new Set([...get().pinnedRepos, ...names])).slice(0, 8);
+    localStorage.setItem("ru.pinnedRepos", JSON.stringify(pinned));
+    set({ pinnedRepos: pinned, selectedRepo: names[0] });
+    await get().loadReleases(names[0]);
+    get().addToast("Repositories added", `${names.length} added to your dashboard.`);
+  },
+
+  async createRepository(name) {
+    const token = get().session?.token;
+    const trimmed = name.trim();
+    if (!token || !trimmed) return;
+    set({ creatingRepo: true });
+    try {
+      const repo = await api.createRepository(token, trimmed);
+      const pinned = Array.from(new Set([...get().pinnedRepos, repo.full_name])).slice(0, 8);
+      localStorage.setItem("ru.pinnedRepos", JSON.stringify(pinned));
+      set({
+        repos: [repo, ...get().repos.filter((item) => item.full_name !== repo.full_name)],
+        pinnedRepos: pinned,
+        selectedRepo: repo.full_name,
+      });
+      await get().loadReleases(repo.full_name);
+      get().addToast("Repository created", `${repo.full_name} is public and ready for releases.`);
+    } catch (error) {
+      get().addToast("Could not create repository", errorMessage(error));
+    } finally {
+      set({ creatingRepo: false });
     }
   },
 

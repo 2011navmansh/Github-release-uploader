@@ -308,6 +308,31 @@ pub async fn get_repository(token: &str, full_name: &str) -> Result<GitHubReposi
     get_json(&client, &url, "Adding repository").await
 }
 
+/// Creates a public repository for the signed-in user. It is initialized with
+/// a first commit so releases can be published to it right away.
+pub async fn create_repository(token: &str, name: &str) -> Result<GitHubRepository, String> {
+    let trimmed = name.trim();
+    if trimmed.is_empty() {
+        return Err("Enter a repository name.".to_string());
+    }
+    let client = base_client(token)?;
+    let response = client
+        .post("https://api.github.com/user/repos")
+        .json(&json!({
+            "name": trimmed,
+            "private": false,
+            "auto_init": true
+        }))
+        .send()
+        .await
+        .map_err(|e| e.to_string())?;
+    let response = ensure(response, "Creating repository").await?;
+    response
+        .json::<GitHubRepository>()
+        .await
+        .map_err(|e| e.to_string())
+}
+
 pub async fn delete_asset(token: &str, repository: &str, asset_id: u64) -> Result<(), String> {
     let client = base_client(token)?;
     let response = client
