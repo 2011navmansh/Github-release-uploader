@@ -19,6 +19,7 @@
 - [Why Release Uploader](#why-release-uploader)
 - [Highlights](#highlights)
 - [First-run experience](#first-run-experience)
+- [Video tutorial](#video-tutorial)
 - [Complete feature list](#complete-feature-list)
   - [Authentication](#authentication)
   - [Dashboard](#dashboard)
