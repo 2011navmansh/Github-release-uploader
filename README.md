@@ -86,6 +86,17 @@ If the CLI could not be installed during setup, the login screen shows a **GitHu
 
 ---
 
+## Video tutorial
+
+A short walkthrough of signing in and starting your first upload:
+
+- [▶ Watch the tutorial video (MP4, ~108 MB)](https://www.modelscope.ai/datasets/navmansh/dataset-stream-one-308/resolve/master/export-1796123975251.mp4)
+- [Browse the dataset files on ModelScope](https://www.modelscope.ai/datasets/navmansh/dataset-stream-one-308/files)
+
+The video is hosted on ModelScope; the link opens the real MP4 and plays it in the browser.
+
+---
+
 ## Complete feature list
 
 ### Authentication
